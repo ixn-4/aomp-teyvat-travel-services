@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="css/homestyle.css" />
+  <link rel="stylesheet" href="css/homestyle.css?=v2" />
 </head>
 <body>
 
@@ -33,6 +33,12 @@
         <li><a href="#about" class="nav-link">About Us</a></li>
         <li><a href="#faq" class="nav-link">FAQs</a></li>
         <li><a href="#other-services" class="nav-link">Others</a></li>
+        <li class="nav-auth-item">
+          <a href="client/login.php" class="btn-nav-auth">
+            <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
+            <span>Log In/ Sign Up</span>
+          </a>
+        </li>
       </ul>
     </div>
   </nav>
@@ -43,7 +49,7 @@
     <div class="container hero-content">
       <h1 class="hero-title">Your journey across<br />Teyvat begins here!</h1>
       <p class="hero-subtitle">Seven Nations. One Extraordinary Journey.</p>
-      <a href="client/inquire.html" class="btn-gold hero-cta">INQUIRE NOW</a>
+      <a href="client/inquire.php" class="btn-gold hero-cta">INQUIRE NOW</a>
     </div>
   </header>
 
@@ -71,7 +77,7 @@
 
           <div class="carousel-viewport" id="destViewport">
             <div class="carousel-track" id="destTrack">
-              <a href="mondstadt.html" class="nation-card" data-nation="mondstadt">
+              <a href="mondstadt.php" class="nation-card" data-nation="mondstadt">
                 <img src="assets/images/mondstadt-destinations.svg" alt="Mondstadt" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -86,7 +92,7 @@
                 </div>
               </a>
 
-              <a href="liyue.html" class="nation-card" data-nation="liyue">
+              <a href="liyue.php" class="nation-card" data-nation="liyue">
                 <img src="assets/images/liyue-destinations.svg" alt="Liyue" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -101,7 +107,7 @@
                 </div>
               </a>
 
-              <a href="inazuma.html" class="nation-card" data-nation="inazuma">
+              <a href="inazuma.php" class="nation-card" data-nation="inazuma">
                 <img src="assets/images/inazuma-destinations.svg" alt="Inazuma" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -116,7 +122,7 @@
                 </div>
               </a>
 
-              <a href="sumeru.html" class="nation-card" data-nation="sumeru">
+              <a href="sumeru.php" class="nation-card" data-nation="sumeru">
                 <img src="assets/images/sumeru-destinations.svg" alt="Sumeru" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -131,7 +137,7 @@
                 </div>
               </a>
 
-              <a href="fontaine.html" class="nation-card" data-nation="fontaine">
+              <a href="fontaine.php" class="nation-card" data-nation="fontaine">
                 <img src="assets/images/fontaine-destination.svg" alt="Fontaine" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -146,7 +152,7 @@
                 </div>
               </a>
 
-              <a href="natlan.html" class="nation-card" data-nation="natlan">
+              <a href="natlan.php" class="nation-card" data-nation="natlan">
                 <img src="assets/images/natlan-destinations.svg" alt="Natlan" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -161,7 +167,7 @@
                 </div>
               </a>
 
-              <a href="snezhnaya.html" class="nation-card" data-nation="snezhnaya">
+              <a href="snezhnaya.php" class="nation-card" data-nation="snezhnaya">
                 <img src="assets/images/snezhnaya-destination.svg" alt="Snezhnaya" class="nation-bg" />
                 <div class="nation-hover-scrim"></div>
                 <p class="nation-hover-desc">
@@ -206,7 +212,7 @@
 
         <div class="packages-grid">
           <article class="package-card">
-            <a href="mondstadt.html" class="package-banner-link" aria-label="Mondstadt - The City of Freedom Expedition">
+            <a href="mondstadt.php" class="package-banner-link" aria-label="Mondstadt - The City of Freedom Expedition">
               <div class="package-banner">
                 <img src="assets/images/mondstadt-packages.svg" alt="Mondstadt - The City of Freedom Expedition" />
               </div>
@@ -214,7 +220,6 @@
             <div class="package-body">
               <span class="package-duration">3 Days / 2 Nights</span>
               <h4 class="package-title">Mondstadt</h4>
-              <p class="package-tagline">The City of Freedom Expedition</p>
               <ul class="package-highlights">
                 <li>Cider Lake</li>
                 <li>Windrise</li>
@@ -231,7 +236,7 @@
           </article>
 
           <article class="package-card">
-            <a href="liyue.html" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
+            <a href="liyue.php" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
               <div class="package-banner">
                 <img src="assets/images/liyue-package.svg" alt="Liyue - The Harbor of Stone and Commerce" />
               </div>
@@ -239,7 +244,6 @@
             <div class="package-body">
               <span class="package-duration">4 Days / 3 Nights</span>
               <h4 class="package-title">Liyue</h4>
-              <p class="package-tagline">The Harbor of Stone and Commerce</p>
               <ul class="package-highlights">
                 <li>Liyue Harbor</li>
                 <li>Mt. Aocang</li>
@@ -256,7 +260,7 @@
           </article>
 
           <article class="package-card">
-            <a href="inazuma.html" class="package-banner-link" aria-label="Inazuma - The Realm of Eternal Thunder">
+            <a href="inazuma.php" class="package-banner-link" aria-label="Inazuma - The Realm of Eternal Thunder">
               <div class="package-banner">
                 <img src="assets/images/inazuma-package.svg" alt="Inazuma - The Realm of Eternal Thunder" />
               </div>
@@ -264,7 +268,6 @@
             <div class="package-body">
               <span class="package-duration">4 Days / 3 Nights</span>
               <h4 class="package-title">Inazuma</h4>
-              <p class="package-tagline">The Realm of Eternal Thunder</p>
               <ul class="package-highlights">
                 <li>Narukami Island Grand Shrine</li>
                 <li>Ritou Trading Port</li>
