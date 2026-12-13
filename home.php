@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="css/homestyle.css?=v2" />
+  <link rel="stylesheet" href="css/homestyle.css?v=<?php echo filemtime('css/homestyle.css'); ?>" />
 </head>
 <body>
 
@@ -28,11 +28,40 @@
 
       <ul class="nav-menu" id="navMenu">
         <li><a href="#home" class="nav-link active">Home</a></li>
-        <li><a href="#destinations" class="nav-link">Destinations</a></li>
+
+        <li class="nav-item-dropdown" id="destDropdown">
+          <div class="nav-dropdown-control">
+            <a href="#destinations" class="nav-link">Destinations</a>
+            <button
+              type="button"
+              class="nav-dropdown-toggle"
+              id="destDropdownBtn"
+              aria-label="Show available nations"
+              aria-expanded="false"
+              aria-controls="destDropdownMenu"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <ul class="nav-dropdown-menu" id="destDropdownMenu">
+            <li><a href="mondstadt.php" class="nav-dropdown-link">Mondstadt</a></li>
+            <li><a href="liyue.php" class="nav-dropdown-link">Liyue</a></li>
+            <li><a href="inazuma.php" class="nav-dropdown-link">Inazuma</a></li>
+            <li><a href="sumeru.php" class="nav-dropdown-link">Sumeru</a></li>
+            <li><a href="fontaine.php" class="nav-dropdown-link">Fontaine</a></li>
+            <li><a href="natlan.php" class="nav-dropdown-link">Natlan</a></li>
+            <li><a href="snezhnaya.php" class="nav-dropdown-link">Snezhnaya</a></li>
+          </ul>
+        </li>
+
         <li><a href="#packages" class="nav-link">Packages</a></li>
         <li><a href="#about" class="nav-link">About Us</a></li>
         <li><a href="#faq" class="nav-link">FAQs</a></li>
         <li><a href="#other-services" class="nav-link">Others</a></li>
+
         <li class="nav-auth-item">
           <a href="client/login.php" class="btn-nav-auth">
             <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
@@ -207,7 +236,7 @@
       <div class="container">
         <div class="section-left-heading">
           <h3 class="serif-heading">Popular Packages</h3>
-          <p class="section-subcopy">Three thoughtfully chosen journeys. Find the one that speaks to you.</p>
+          <p class="section-subcopy">Thoughtfully chosen journeys. Find the one that speaks to you.</p>
         </div>
 
         <div class="packages-grid">
@@ -220,6 +249,7 @@
             <div class="package-body">
               <span class="package-duration">3 Days / 2 Nights</span>
               <h4 class="package-title">Mondstadt</h4>
+              <p class="package-tagline">The City of Freedom Expedition</p>
               <ul class="package-highlights">
                 <li>Cider Lake</li>
                 <li>Windrise</li>
@@ -230,7 +260,7 @@
                   <span class="package-price">Php 12,500</span>
                   <span class="package-per">Per person</span>
                 </div>
-                <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
+                <a href="client/inquire.php" class="btn-gold btn-sm">INQUIRE NOW</a>
               </div>
             </div>
           </article>
@@ -244,6 +274,7 @@
             <div class="package-body">
               <span class="package-duration">4 Days / 3 Nights</span>
               <h4 class="package-title">Liyue</h4>
+              <p class="package-tagline">The Harbor of Stone and Commerce</p>
               <ul class="package-highlights">
                 <li>Liyue Harbor</li>
                 <li>Mt. Aocang</li>
@@ -268,6 +299,7 @@
             <div class="package-body">
               <span class="package-duration">4 Days / 3 Nights</span>
               <h4 class="package-title">Inazuma</h4>
+              <p class="package-tagline">The Realm of Eternal Thunder</p>
               <ul class="package-highlights">
                 <li>Narukami Island Grand Shrine</li>
                 <li>Ritou Trading Port</li>
@@ -677,6 +709,6 @@
     </div>
   </footer>
 
-  <script src="js/homescript.js" defer></script>
+  <script src="js/homescript.js?v=<?php echo filemtime('js/homescript.js'); ?>" defer></script>
 </body>
 </html>

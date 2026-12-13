@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
+  initDestinationsDropdown();
   initDestinationsCarousel();
   initFaqAccordion();
   initScrollSpy();
@@ -9,19 +10,53 @@ document.addEventListener('DOMContentLoaded', () => {
 function initMobileNav() {
   const toggleBtn = document.getElementById('mobileMenuToggle');
   const navMenu = document.getElementById('navMenu');
+  const destDropdown = document.getElementById('destDropdown');
+  const destDropdownBtn = document.getElementById('destDropdownBtn');
+
   if (!toggleBtn || !navMenu) return;
 
   toggleBtn.addEventListener('click', () => {
     const isOpen = navMenu.classList.toggle('open');
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
+
+    if (!isOpen && destDropdown && destDropdownBtn) {
+      destDropdown.classList.remove('open');
+      destDropdownBtn.setAttribute('aria-expanded', 'false');
+    }
   });
 
-  // Close mobile menu when a link is clicked
   navMenu.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => {
       navMenu.classList.remove('open');
       toggleBtn.setAttribute('aria-expanded', 'false');
+
+      if (destDropdown && destDropdownBtn) {
+        destDropdown.classList.remove('open');
+        destDropdownBtn.setAttribute('aria-expanded', 'false');
+      }
     });
+  });
+}
+
+// Navbar Destinations Dropdown
+function initDestinationsDropdown() {
+  const destDropdown = document.getElementById('destDropdown');
+  const destDropdownBtn = document.getElementById('destDropdownBtn');
+
+  if (!destDropdown || !destDropdownBtn) return;
+
+  destDropdownBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = destDropdown.classList.toggle('open');
+    destDropdownBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!destDropdown.contains(e.target)) {
+      destDropdown.classList.remove('open');
+      destDropdownBtn.setAttribute('aria-expanded', 'false');
+    }
   });
 }
 
@@ -52,7 +87,6 @@ function initDestinationsCarousel() {
     return 4;
   }
 
-  // Clone head and tail cards for seamless infinite looping
   function setupInfiniteTrack() {
     track.innerHTML = '';
     visibleCount = getVisibleCount();
@@ -110,7 +144,6 @@ function initDestinationsCarousel() {
     moveToIndex(currentIndex - 1);
   }
 
-  // Snap silently back to real card index when reaching cloned boundaries
   track.addEventListener('transitionend', (e) => {
     if (e.propertyName !== 'transform') return;
     isTransitioning = false;
@@ -159,7 +192,6 @@ function initDestinationsCarousel() {
   carouselOuter.addEventListener('mouseenter', stopAutoPlay);
   carouselOuter.addEventListener('mouseleave', startAutoPlay);
 
-  // Touch swipe support
   let startX = 0;
   let isDragging = false;
 
