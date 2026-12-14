@@ -8,65 +8,174 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="css/nation.css">
+    <link rel="stylesheet" href="css/homestyle.css?v=5" />
+    <link rel="stylesheet" href="css/nation.css?v=5" />
 </head>
-<body>
+<body data-nation="snezhnaya">
 
-    <nav class="navbar">
-        <a href="home.php" class="brand-logo">
-            <img src="assets/images/travel-logo-blue.png" alt="Teyvat Travel Services" class="logo-image">
+    <nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="home.php" class="brand-logo" aria-label="Teyvat Travel Services Home">
+        <img src="assets/images/travel-logo-blue.png" alt="Teyvat Travel Services" class="logo-image" />
         </a>
 
-        <ul class="nav-menu">
-            <li><a href="home.php">Home</a></li>
-            <li><a href="home.php#destinations" class="active">Destinations</a></li>
-            <li><a href="home.php#packages">Packages</a></li>
-            <li><a href="home.php#about">About Us</a></li>
-            <li><a href="home.php#faq">FAQs</a></li>
-            <li><a href="home.php#other-services">Others</a></li>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle Navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+        </button>
+
+        <ul class="nav-menu" id="navMenu">
+        <li><a href="home.php" class="nav-link">Home</a></li>
+
+        <li class="nav-item-dropdown" id="destDropdown">
+            <div class="nav-dropdown-control">
+            <a href="home.php#destinations" class="nav-link active">Destinations</a>
+            <button type="button" class="nav-dropdown-toggle" id="destDropdownBtn"
+                aria-label="Show available nations" aria-expanded="false" aria-controls="destDropdownMenu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            </div>
+
+            <ul class="nav-dropdown-menu" id="destDropdownMenu">
+            <li><a href="mondstadt.php" class="nav-dropdown-link">Mondstadt</a></li>
+            <li><a href="liyue.php" class="nav-dropdown-link">Liyue</a></li>
+            <li><a href="inazuma.php" class="nav-dropdown-link">Inazuma</a></li>
+            <li><a href="sumeru.php" class="nav-dropdown-link">Sumeru</a></li>
+            <li><a href="fontaine.php" class="nav-dropdown-link">Fontaine</a></li>
+            <li><a href="natlan.php" class="nav-dropdown-link">Natlan</a></li>
+            <li><a href="snezhnaya.php" class="nav-dropdown-link">Snezhnaya</a></li>
+            </ul>
+        </li>
+
+        <li><a href="home.php#packages" class="nav-link">Packages</a></li>
+        <li><a href="home.php#about" class="nav-link">About Us</a></li>
+        <li><a href="home.php#faq" class="nav-link">FAQs</a></li>
+        <li><a href="home.php#other-services" class="nav-link">Others</a></li>
+
+        <li class="nav-auth-item">
+            <a href="client/login.php" class="btn-nav-auth">
+            <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
+            <span>Log In/ Sign Up</span>
+            </a>
+        </li>
         </ul>
+    </div>
     </nav>
 
     <header class="hero-container hero-snezhnaya">
         <div class="hero-content">
             <span class="hero-tagline">THE ETERNAL WHITE TUNDRA</span>
             <h1 class="hero-title">SNEZHNAYA</h1>
-            <p class="hero-description">The land of eternal winter and nation of love.</p>
-            <a href="client/inquire.html" class="btn-gold">INQUIRE NOW</a>
+            <p class="hero-description">Where snow blankets the earth and the Tsaritsa's throne stands eternal.</p>
+            <a href="client/inquire.php" class="btn-gold">INQUIRE NOW</a>
         </div>
     </header>
 
-    <section id="overview" class="nation-section section-bg-snezhnaya-overview">
+    <!-- 1. PACKAGE SELECTION -->
+    <section id="package-selection" class="nation-section section-bg-snezhnaya-overview">
+        <div class="section-header-strip">
+            <h2 class="section-title">PACKAGE SELECTION</h2>
+        </div>
+
+        <div class="section-container">
+            <div class="package-selection-grid">
+
+                <article class="selection-card active" data-package="PKG-SNEZ-01">
+                    <div class="selection-card-img">
+                        <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Imperial Outskirts and Frozen Bastions">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">3 Days / 2 Nights</span>
+                        <h3 class="selection-title">Snezhnaya</h3>
+                        <p class="selection-pkg-name">Imperial Outskirts and Frozen Bastions</p>
+                        <ul class="selection-stops">
+                            <li>Zapolyarny Palace Outskirts</li>
+                            <li>Frost-bound Valleys</li>
+                            <li>Glacial Outposts</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 12,500</span>
+                            <a href="?package=PKG-SNEZ-01" class="btn-gold selection-btn" data-package="PKG-SNEZ-01">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="selection-card" data-package="PKG-SNEZ-02">
+                    <div class="selection-card-img">
+                        <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Tundra Wilderness and Sovereign Stages">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">5 Days / 4 Nights</span>
+                        <h3 class="selection-title">Snezhnaya</h3>
+                        <p class="selection-pkg-name">Tundra Wilderness and Sovereign Stages</p>
+                        <ul class="selection-stops">
+                            <li>Volkodlak Tundra</li>
+                            <li>Pale Crown Palace</li>
+                            <li>Korolevskiy Theater</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 22,000</span>
+                            <a href="?package=PKG-SNEZ-02" class="btn-gold selection-btn" data-package="PKG-SNEZ-02">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="selection-card" data-package="PKG-SNEZ-03">
+                    <div class="selection-card-img">
+                        <img src="assets/images/frost-bound-valleys-card.png" alt="Thermal Canyons and Celestial Heights">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">7 Days / 6 Nights</span>
+                        <h3 class="selection-title">Snezhnaya</h3>
+                        <p class="selection-pkg-name">Thermal Canyons and Celestial Heights</p>
+                        <ul class="selection-stops">
+                            <li>Flamefeather Valley</li>
+                            <li>Tidesong Cavern</li>
+                            <li>Cloudborne Altar</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 34,000</span>
+                            <a href="?package=PKG-SNEZ-03" class="btn-gold selection-btn" data-package="PKG-SNEZ-03">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. OVERVIEW -->
+    <section id="overview" class="nation-section section-bg-snezhnaya-itinerary">
         <div class="section-header-strip">
             <h2 class="section-title">OVERVIEW</h2>
         </div>
 
         <div class="section-container">
-            <div class="overview-card-overlay-box">
-                <img src="assets/images/snezhnaya-overview-card.png" alt="Snezhnaya Overview Card" class="overview-base-img">
+            <div class="overview-card">
+                <div class="overview-left">
+                    <img id="overviewImage" src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Snezhnaya Overview" class="overview-photo">
+                    <h3 class="overview-caption-title">SNEZHNAYA</h3>
+                </div>
 
-                <div class="overview-right-content">
-                    <p class="overview-desc">
-                        A majestic winter expedition exploring frosted architectural marvels, grand palaces, and cozy alpine chalets under the aurora.
+                <div class="overview-right">
+                    <p id="overviewDesc" class="overview-desc">
+                        Behold the silver spires and solemn authority lining the outskirts of the majestic Zapolyarny Palace. Brave the winds whistling through pristine Frost-bound Valleys, and meet hardened sentries stationed within rugged Glacial Outposts.
                     </p>
 
                     <div class="overview-pricing">
-                        <span class="duration-label">5 DAYS / 4 NIGHTS</span>
-                        <div class="price-amount">Php 22,000</div>
+                        <span id="overviewDuration" class="duration-label">3 DAYS / 2 NIGHTS</span>
+                        <div id="overviewPrice" class="price-amount">Php 12,500</div>
                         <span class="price-subtext">Base price per person</span>
-                        <a href="client/package-inquiry.html?package=snezhnaya" class="btn-gold overview-inquire-btn">INQUIRE NOW</a>
+                        <a id="overviewInquireBtn" href="client/package-inquiry.php?package=PKG-SNEZ-01" class="btn-gold overview-inquire-btn">INQUIRE NOW</a>
                     </div>
-                </div>
-
-                <div class="overview-bottom-caption">
-                    <h3>SNEZHNAYA</h3>
-                    <p>The eternal white tundra, bound by frost and unyielding devotion in Snezhnaya.</p>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- 3. FEATURED ITINERARIES -->
     <section id="itinerary" class="nation-section section-bg-snezhnaya-itinerary">
         <div class="section-header-strip">
             <h2 class="section-title">FEATURED ITINERARIES</h2>
@@ -75,15 +184,46 @@
         <div class="section-container">
             <div class="carousel-wrapper" id="itineraryCarousel">
                 <div class="carousel-track" id="carouselTrack">
+
                     <div class="itinerary-slide" data-slide="0">
-                        <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="01 | Your Snezhnaya Journey - Zapolyarny Palace Outskirts">
+                        <div class="itinerary-text">
+                            <span class="itinerary-eyebrow">01 | YOUR SNEZHNAYA JOURNEY</span>
+                            <h3 class="itinerary-heading">Zapolyarny Palace Outskirts</h3>
+                            <p class="itinerary-desc">
+                                Behold the silver spires and solemn authority lining the outskirts of the majestic Zapolyarny Palace.
+                            </p>
+                        </div>
+                        <div class="itinerary-image">
+                            <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Zapolyarny Palace Outskirts">
+                        </div>
                     </div>
+
                     <div class="itinerary-slide" data-slide="1">
-                        <img src="assets/images/frost-bound-valleys-card.png" alt="02 | Your Snezhnaya Journey - Frost-Bound Valleys">
+                        <div class="itinerary-text">
+                            <span class="itinerary-eyebrow">02 | YOUR SNEZHNAYA JOURNEY</span>
+                            <h3 class="itinerary-heading">Frost-bound Valleys</h3>
+                            <p class="itinerary-desc">
+                                Brave the winds whistling through pristine Frost-bound Valleys, where snow and silence define the landscape.
+                            </p>
+                        </div>
+                        <div class="itinerary-image">
+                            <img src="assets/images/frost-bound-valleys-card.png" alt="Frost-bound Valleys">
+                        </div>
                     </div>
+
                     <div class="itinerary-slide" data-slide="2">
-                        <img src="assets/images/glacial-outpost-card.png" alt="03 | Your Snezhnaya Journey - Glacial Outpost">
+                        <div class="itinerary-text">
+                            <span class="itinerary-eyebrow">03 | YOUR SNEZHNAYA JOURNEY</span>
+                            <h3 class="itinerary-heading">Glacial Outposts</h3>
+                            <p class="itinerary-desc">
+                                Meet hardened sentries stationed within rugged Glacial Outposts, a stark and remote final stop.
+                            </p>
+                        </div>
+                        <div class="itinerary-image">
+                            <img src="assets/images/glacial-outpost-card.png" alt="Glacial Outposts">
+                        </div>
                     </div>
+
                 </div>
 
                 <div class="carousel-dots" id="carouselDots">
@@ -95,18 +235,44 @@
         </div>
     </section>
 
+    <!-- 4. PACKAGE DETAILS -->
     <section id="packages" class="nation-section section-bg-snezhnaya-packages">
         <div class="section-header-strip">
             <h2 class="section-title">PACKAGE DETAILS</h2>
         </div>
 
         <div class="section-container">
-            <div class="full-export-wrapper">
-                <img src="assets/images/snezhnaya-package-details.png" alt="Snezhnaya Package Inclusions and Exclusions" class="full-export-img">
+            <div class="package-details-grid">
+                <div class="details-card">
+                    <div class="details-card-header">
+                        <h3 class="details-title">Included</h3>
+                        <span id="includedCount" class="details-count">3 items</span>
+                    </div>
+                    <ul id="includedList" class="details-list included-list">
+                        <li>3 Days and 2 Nights Hotel Accommodation in Snezhnograd City</li>
+                        <li>Daily Hotel Breakfasts</li>
+                        <li>Round Trip Airport Transfer</li>
+                    </ul>
+                </div>
+
+                <div class="details-card">
+                    <div class="details-card-header">
+                        <h3 class="details-title">Not included</h3>
+                        <span id="notIncludedCount" class="details-count">5 items</span>
+                    </div>
+                    <ul id="notIncludedList" class="details-list not-included-list">
+                        <li>Round Trip Airfare</li>
+                        <li>Other meals and personal expenses</li>
+                        <li>Hotel security deposits</li>
+                        <li>Optional tours</li>
+                        <li>Other expenses not listed in inclusions</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </section>
 
+    <!-- 5. TRAVEL GUIDE -->
     <section id="guide" class="nation-section section-bg-snezhnaya-guide">
         <div class="section-header-strip">
             <h2 class="section-title">TRAVEL GUIDE</h2>
@@ -116,34 +282,35 @@
             <div class="travel-guide-grid">
                 <div class="guide-card">
                     <h3 class="guide-card-heading">01 - Vibe &amp; Atmosphere</h3>
-                    <p>
-                        A journey to Snezhnaya promises an experience of sub-zero luxury, opulent ice palaces, and cozy nights indoors illuminated by the magnificent aurora borealis.
+                    <p id="guideVibe">
+                        A cold, formal route through Snezhnaya's imperial outskirts and frozen valleys. Expect snow, wind, and solemn architecture.
                     </p>
                 </div>
 
                 <div class="guide-card">
                     <h3 class="guide-card-heading">02 - Wardrobe &amp; Essential Gear</h3>
-                    <p>
-                        Surviving the freezing climate requires packing multiple thick layers, including a heavy-duty thermal winter coat, insulated snow pants, and fleece-lined waterproof boots. You must also pack thick winter accessories like a traditional ushanka hat, along with reusable hand warmers, a thermal flask for hot drinks, and polarized snow goggles to prevent snow-blindness.
+                    <p id="guideWardrobe">
+                        Pack thermal layers, an insulated coat, gloves, sturdy snow boots, and windproof outerwear. Hand warmers and a scarf are strongly recommended.
                     </p>
                 </div>
 
                 <div class="guide-card">
                     <h3 class="guide-card-heading">YOUR DAY-BAG CHECKLIST</h3>
-                    <ul class="checklist-columns">
-                        <li>Thermal winter coat</li>
+                    <ul id="guideChecklist" class="checklist-columns">
+                        <li>Thermal layers</li>
+                        <li>Insulated coat</li>
+                        <li>Gloves</li>
+                        <li>Snow boots</li>
                         <li>Hand warmers</li>
-                        <li>Insulated snow pants</li>
-                        <li>Thermal flask</li>
-                        <li>Waterproof boots</li>
-                        <li>Snow goggles</li>
-                        <li>Thick winter accessories</li>
+                        <li>Scarf</li>
+                        <li>Water bottle</li>
+                        <li>Personal medications</li>
                     </ul>
                 </div>
 
                 <div class="guide-card">
                     <h3 class="guide-card-heading">REMINDER</h3>
-                    <p>
+                    <p id="guideReminder">
                         Our travel agency provides essential information on what to bring and what to expect throughout your journey. However, we also encourage travelers to prepare for unexpected situations by taking the necessary precautions and prioritizing their safety. At Teyvat Travel Services, your safety and well-being are just as important to us as they are to you!
                     </p>
                 </div>
@@ -152,11 +319,56 @@
     </section>
 
     <footer id="footer" class="footer-section">
-        <div class="footer-img-wrapper">
-            <img src="assets/images/site-footer-light.png" alt="Teyvat Travel Services Footer" class="footer-full-img">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="home.php" class="footer-logo">
+                        <img src="assets/images/travel-logo-blue.png" alt="Teyvat Travel Services">
+                    </a>
+                    <p class="footer-tagline">Travel Services. Your Gateway to Every Journey.</p>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Explore</h4>
+                    <div class="footer-two-col-links">
+                        <ul>
+                            <li><a href="mondstadt.php">Mondstadt</a></li>
+                            <li><a href="liyue.php">Liyue</a></li>
+                            <li><a href="inazuma.php">Inazuma</a></li>
+                            <li><a href="sumeru.php">Sumeru</a></li>
+                        </ul>
+                        <ul>
+                            <li><a href="fontaine.php">Fontaine</a></li>
+                            <li><a href="natlan.php">Natlan</a></li>
+                            <li><a href="snezhnaya.php">Snezhnaya</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Contact Us</h4>
+                    <ul class="footer-contact-list">
+                        <li><span class="navy-icon-circle"><img src="assets/images/email-icon.svg" alt="Email"></span><span>teyvat.travelservices@gmail.com</span></li>
+                        <li><span class="navy-icon-circle"><img src="assets/images/phone-icon.svg" alt="Phone"></span><span>+63 9123456789</span></li>
+                        <li><span class="navy-icon-circle"><img src="assets/images/location-icon.png" alt="Location"></span><span>Liyue, Teyvat Travel Services</span></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Connect With Us</h4>
+                    <p class="footer-handles">Teyvat Travel Services<br>@teyvat.services</p>
+                    <div class="footer-social-row">
+                        <a href="#" class="navy-icon-circle" aria-label="Facebook"><img src="assets/images/facebook-icon.svg" alt="Facebook"></a>
+                        <a href="#" class="navy-icon-circle" aria-label="Instagram"><img src="assets/images/instagram-icon.svg" alt="Instagram"></a>
+                        <a href="#" class="navy-icon-circle" aria-label="X"><img src="assets/images/x-icon.svg" alt="X"></a>
+                        <a href="#" class="navy-icon-circle" aria-label="YouTube"><img src="assets/images/youtube-icon.svg" alt="YouTube"></a>
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
 
-    <script src="js/nation.js" defer></script>
+    <script src="js/homescript.js?v=5" defer></script>
+    <script src="js/nation.js?v=5" defer></script>
 </body>
 </html>

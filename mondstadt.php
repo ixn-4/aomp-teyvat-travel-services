@@ -160,8 +160,8 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <h3 class="overview-caption-title">MONDSTADT</h3>
                     <img id="overviewImage" src="assets/images/Cider_Lake.jpg" alt="Mondstadt Overview" class="overview-photo">
+                    <h3 class="overview-caption-title">MONDSTADT</h3>
                 </div>
 
                 <div class="overview-right">
@@ -225,7 +225,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/Favonius_Cathedral.png" alt="Cathedral of Mondstadt">
+                            <img src="assets/images/Favonius_Cathedral_Exterior.png" alt="Cathedral of Mondstadt">
                         </div>
                     </div>
 

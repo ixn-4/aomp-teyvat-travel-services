@@ -310,20 +310,23 @@ a {
 }
 
 .overview-left {
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
+padding: 22px;
+display: flex;
+flex-direction: column;
+justify-content: flex-start;
+gap: 14px;
+height: 100%;
+min-height: 0;
 }
 
 .overview-photo {
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    object-fit: cover;
-    display: block;
-    aspect-ratio: 16 / 10;
+width: 100%;
+flex: 1 1 auto;
+min-height: 220px;
+height: auto;
+border-radius: 10px;
+object-fit: cover;
+display: block;
 }
 
 .overview-caption-title {

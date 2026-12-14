@@ -15,17 +15,17 @@
 
     <!-- CLIENT TOP NAVIGATION -->
     <header class="client-navbar">
-        <a href="../home.html#home" class="client-logo">
+        <a href="../home.php#home" class="client-logo">
             <img src="../assets/images/travel-logo-blue.png" alt="Teyvat Travel Services">
         </a>
 
         <nav class="client-nav-links" aria-label="Primary Navigation">
-            <a href="../home.html#home">Home</a>
-            <a href="../home.html#destinations">Destinations</a>
-            <a href="../home.html#packages">Packages</a>
-            <a href="../home.html#about">About Us</a>
-            <a href="../home.html#faq">FAQs</a>
-            <a href="../home.html#other-services">Others</a>
+            <a href="../home.php#home">Home</a>
+            <a href="../home.php#destinations">Destinations</a>
+            <a href="../home.php#packages">Packages</a>
+            <a href="../home.php#about">About Us</a>
+            <a href="../home.php#faq">FAQs</a>
+            <a href="../home.php#other-services">Others</a>
         </nav>
     </header>
 
@@ -77,13 +77,41 @@
                         <label for="pkgSelect">Travel Package <span class="required-star">*</span></label>
                         <select id="pkgSelect" name="travelPackage" class="client-input pkg-select" required>
                             <option value="">Choose a travel package</option>
-                            <option value="mondstadt">Mondstadt — 3 Days / 2 Nights (Php 12,500 per person)</option>
-                            <option value="liyue">Liyue — 4 Days / 3 Nights (Php 15,000 per person)</option>
-                            <option value="inazuma">Inazuma — 4 Days / 3 Nights (Php 18,000 per person)</option>
-                            <option value="sumeru">Sumeru — 3 Days / 2 Nights (Php 12,500 per person)</option>
-                            <option value="fontaine">Fontaine — 3 Days / 2 Nights (Php 12,500 per person)</option>
-                            <option value="natlan">Natlan — 3 Days / 2 Nights (Php 12,500 per person)</option>
-                            <option value="snezhnaya">Snezhnaya — 3 Days / 2 Nights (Php 12,500 per person)</option>
+
+                            <!-- Mondstadt -->
+                            <option value="PKG-MOND-01">Mondstadt — Breezes of Faith and Freedom (3D/2N)</option>
+                            <option value="PKG-MOND-02">Mondstadt — Windswept Lakeshore to Harbor Gateway (5D/4N)</option>
+                            <option value="PKG-MOND-03">Mondstadt — Winds of the Past and Frost of the Summit (7D/6N)</option>
+
+                            <!-- Liyue -->
+                            <option value="PKG-LIYU-01">Liyue — Reeds of Dihua and Subterranean Wonders (3D/2N)</option>
+                            <option value="PKG-LIYU-02">Liyue — Mist-Veiled Valleys and Celestial Abodes (5D/4N)</option>
+                            <option value="PKG-LIYU-03">Liyue — Seals of the Dragon and Sacred Waters (7D/6N)</option>
+
+                            <!-- Inazuma -->
+                            <option value="PKG-INAZ-01">Inazuma — Shrine Whispers and Sunlit Shoals (3D/2N)</option>
+                            <option value="PKG-INAZ-02">Inazuma — Docks of Trade to the Sovereign's Keep (5D/4N)</option>
+                            <option value="PKG-INAZ-03">Inazuma — Stormlit Isle to Coral Abyssal Waters (7D/6N)</option>
+
+                            <!-- Sumeru -->
+                            <option value="PKG-SUME-01">Sumeru — Canopy City to Border Outpost (3D/2N)</option>
+                            <option value="PKG-SUME-02">Sumeru — Scholarly Heights and Varuna's Downpour (5D/4N)</option>
+                            <option value="PKG-SUME-03">Sumeru — Sacred Gardens to the Timeless Sands (7D/6N)</option>
+
+                            <!-- Fontaine -->
+                            <option value="PKG-FONT-01">Fontaine — Sunken Castles and Weeping Willows (3D/2N)</option>
+                            <option value="PKG-FONT-02">Fontaine — Subterranean Crystals and Operatic Heights (5D/4N)</option>
+                            <option value="PKG-FONT-03">Fontaine — Primordial Vistas and Abyssal Remains (7D/6N)</option>
+
+                            <!-- Natlan -->
+                            <option value="PKG-NATL-01">Natlan — Roaring Arenas and Canyon Echoes (3D/2N)</option>
+                            <option value="PKG-NATL-02">Natlan — Turquoise Waters and Jagged Ridge Horizons (5D/4N)</option>
+                            <option value="PKG-NATL-03">Natlan — Megalithic Secrets and the Ancient Sacred Spire (7D/6N)</option>
+
+                            <!-- Snezhnaya -->
+                            <option value="PKG-SNEZ-01">Snezhnaya — Imperial Outskirts and Frozen Bastions (3D/2N)</option>
+                            <option value="PKG-SNEZ-02">Snezhnaya — Tundra Wilderness and Sovereign Stages (5D/4N)</option>
+                            <option value="PKG-SNEZ-03">Snezhnaya — Thermal Canyons and Celestial Heights (7D/6N)</option>
                         </select>
                         <small class="client-error-msg" id="pkgSelectError"></small>
                     </div>
@@ -133,7 +161,7 @@
             <!-- RIGHT COLUMN: STATE 1 (W/O PACKAGE) & STATE 2 (W PACKAGE) -->
             <aside class="pkg-sidebar-card">
 
-                <!-- STATE 1: W/O PACKAGE (USING EXPORTED PACKAGE OPTION CARDS) -->
+                <!-- STATE 1: W/O PACKAGE -->
                 <div id="withoutPackageState">
                     <h2 class="client-form-title pkg-sidebar-title">Travel Packages</h2>
                     <div class="pkg-sidebar-subhead">No package selected</div>
@@ -141,38 +169,38 @@
 
                     <div class="pkg-options-list">
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/mondstadt-package-option.png" alt="Mondstadt Package" class="pkg-option-card-graphic" data-package="mondstadt">
-                            <button type="button" class="btn-choose-pkg" data-package="mondstadt">Choose Mondstadt</button>
+                            <img src="../assets/images/mondstadt-package-option.png" alt="Mondstadt Package" class="pkg-option-card-graphic" data-package="PKG-MOND-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-MOND-01">Choose Mondstadt</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/liyue-package-option.png" alt="Liyue Package" class="pkg-option-card-graphic" data-package="liyue">
-                            <button type="button" class="btn-choose-pkg" data-package="liyue">Choose Liyue</button>
+                            <img src="../assets/images/liyue-package-option.png" alt="Liyue Package" class="pkg-option-card-graphic" data-package="PKG-LIYU-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-LIYU-01">Choose Liyue</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/inazuma-package-option.png" alt="Inazuma Package" class="pkg-option-card-graphic" data-package="inazuma">
-                            <button type="button" class="btn-choose-pkg" data-package="inazuma">Choose Inazuma</button>
+                            <img src="../assets/images/inazuma-package-option.png" alt="Inazuma Package" class="pkg-option-card-graphic" data-package="PKG-INAZ-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-INAZ-01">Choose Inazuma</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/sumeru-package-option.png" alt="Sumeru Package" class="pkg-option-card-graphic" data-package="sumeru">
-                            <button type="button" class="btn-choose-pkg" data-package="sumeru">Choose Sumeru</button>
+                            <img src="../assets/images/sumeru-package-option.png" alt="Sumeru Package" class="pkg-option-card-graphic" data-package="PKG-SUME-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-SUME-01">Choose Sumeru</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/fontaine-package-option.png" alt="Fontaine Package" class="pkg-option-card-graphic" data-package="fontaine">
-                            <button type="button" class="btn-choose-pkg" data-package="fontaine">Choose Fontaine</button>
+                            <img src="../assets/images/fontaine-package-option.png" alt="Fontaine Package" class="pkg-option-card-graphic" data-package="PKG-FONT-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-FONT-01">Choose Fontaine</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/natlan-package-option.png" alt="Natlan Package" class="pkg-option-card-graphic" data-package="natlan">
-                            <button type="button" class="btn-choose-pkg" data-package="natlan">Choose Natlan</button>
+                            <img src="../assets/images/natlan-package-option.png" alt="Natlan Package" class="pkg-option-card-graphic" data-package="PKG-NATL-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-NATL-01">Choose Natlan</button>
                         </article>
 
                         <article class="pkg-option-card-img">
-                            <img src="../assets/images/snezhnaya-package-option.png" alt="Snezhnaya Package" class="pkg-option-card-graphic" data-package="snezhnaya">
-                            <button type="button" class="btn-choose-pkg" data-package="snezhnaya">Choose Snezhnaya</button>
+                            <img src="../assets/images/snezhnaya-package-option.png" alt="Snezhnaya Package" class="pkg-option-card-graphic" data-package="PKG-SNEZ-01">
+                            <button type="button" class="btn-choose-pkg" data-package="PKG-SNEZ-01">Choose Snezhnaya</button>
                         </article>
                     </div>
 
@@ -191,7 +219,7 @@
                     <img src="../assets/images/mondstadt-package-option.png" alt="Selected Package" class="chosen-pkg-banner" id="chosenPkgImage">
 
                     <div class="chosen-pkg-eyebrow">YOUR SELECTED PACKAGE</div>
-                    <h3 class="chosen-pkg-name" id="chosenPkgName">Mondstadt</h3>
+                    <h3 class="chosen-pkg-name" id="chosenPkgName">Mondstadt — Breezes of Faith and Freedom</h3>
                     <div class="chosen-pkg-duration" id="chosenPkgDuration">3 Days / 2 Nights</div>
 
                     <div class="chosen-pkg-eyebrow">YOUR ITINERARY</div>
@@ -201,7 +229,7 @@
                         <li>Cathedral of Mondstadt</li>
                     </ul>
 
-                    <div class="chosen-pkg-unit-price" id="chosenPkgUnitPrice">Php 12,500 per person</div>
+                    <div class="chosen-pkg-unit-price" id="chosenPkgUnitPrice">Php 11,500 per person</div>
 
                     <p class="pkg-estimate-note">
                         Package price &times; number of travelers.<br>
@@ -224,13 +252,13 @@
         <div>
             <div class="footer-col-title">EXPLORE</div>
             <div class="footer-explore-links">
-                <a href="../mondstadt.html">Mondstadt</a>
-                <a href="../fontaine.html">Fontaine</a>
-                <a href="../liyue.html">Liyue</a>
-                <a href="../natlan.html">Natlan</a>
-                <a href="../inazuma.html">Inazuma</a>
-                <a href="../snezhnaya.html">Snezhnaya</a>
-                <a href="../sumeru.html">Sumeru</a>
+                <a href="../mondstadt.php">Mondstadt</a>
+                <a href="../fontaine.php">Fontaine</a>
+                <a href="../liyue.php">Liyue</a>
+                <a href="../natlan.php">Natlan</a>
+                <a href="../inazuma.php">Inazuma</a>
+                <a href="../snezhnaya.php">Snezhnaya</a>
+                <a href="../sumeru.php">Sumeru</a>
             </div>
         </div>
 
@@ -265,6 +293,6 @@
         </div>
     </footer>
 
-    <script src="../js/script.js"></script>
+    <script src="../js/script.js?v=6"></script>
 </body>
 </html>
