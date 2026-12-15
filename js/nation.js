@@ -790,8 +790,8 @@ const NATION_PACKAGES = {
         title: "Roaring Arenas and Canyon Echoes",
         duration: "3 DAYS / 2 NIGHTS",
         price: "Php 12,000",
-        overviewImage: "assets/images/tepecac-stadium-card.png",
-        overviewDesc: "Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepecac Stadium. Trek through the towering, gem-streaked ravines of Children of the Echoes Canyon before relaxing in the soothing, vaporous waters of the People of the Springs basin.",
+        overviewImage: "assets/images/Tepeacac_Stadium.png",
+        overviewDesc: "Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepeacac Stadium. Trek through the towering, gem-streaked ravines of Children of the Echoes Canyon before relaxing in the soothing, vaporous waters of the People of the Springs basin.",
         included: [
             "3 Days and 2 Nights Hotel Accommodation at Weary Inn, Stadium of Sacred Flame",
             "Daily Hotel Breakfasts",
@@ -801,21 +801,21 @@ const NATION_PACKAGES = {
         itineraries: [
             {
                 eyebrow: "01 | YOUR NATLAN JOURNEY",
-                heading: "Tepecac Stadium",
-                desc: "Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepecac Stadium, the heart of Natlan's arena culture.",
-                image: "assets/images/tepecac-stadium-card.png"
+                heading: "Tepeacac Stadium",
+                desc: "Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepeacac Stadium, the heart of Natlan's arena culture.",
+                image: "assets/images/Tepeacac_Stadium.png"
             },
             {
                 eyebrow: "02 | YOUR NATLAN JOURNEY",
                 heading: "Children of the Echoes Canyon",
                 desc: "Trek through the towering, gem-streaked ravines of Children of the Echoes Canyon, where the landscape echoes with old stories.",
-                image: "assets/images/children-of-the-echoes-canyon-card.png"
+                image: "assets/images/Children_of_the_Echoes_Canyon.png"
             },
             {
                 eyebrow: "03 | YOUR NATLAN JOURNEY",
                 heading: "People of the Springs Basin",
                 desc: "Relax in the soothing, vaporous waters of the People of the Springs basin after a day of canyon trekking.",
-                image: "assets/images/people-of-the-springs-basin-card.png"
+                image: "assets/images/People_of_the_Springs_Basin.png"
             }
         ],
         guide: {
@@ -835,7 +835,7 @@ const NATION_PACKAGES = {
         title: "Turquoise Waters and Jagged Ridge Horizons",
         duration: "5 DAYS / 4 NIGHTS",
         price: "Php 22,000",
-        overviewImage: "assets/images/people-of-the-springs-basin-card.png",
+        overviewImage: "assets/images/Ameyalco_Waters.png",
         overviewDesc: "Soak in the bubbling, restorative leisure pools across the vibrant Ameyalco Waters. Take in breathtaking highland panoramas across the cliffs of Coatepec Mountain before traversing the rugged, canyon-carved trails of the Tezcatepetonco Range.",
         included: [
             "5 Days and 4 Nights Hotel Accommodation at Weary Inn, Stadium of Sacred Flame",
@@ -848,19 +848,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR NATLAN JOURNEY",
                 heading: "Ameyalco Waters",
                 desc: "Soak in the bubbling, restorative leisure pools across the vibrant Ameyalco Waters, a bright and relaxing first stop.",
-                image: "assets/images/ameyalco-waters-card.png"
+                image: "assets/images/Ameyalco_Waters.png"
             },
             {
                 eyebrow: "02 | YOUR NATLAN JOURNEY",
                 heading: "Coatepec Mountain",
                 desc: "Take in breathtaking highland panoramas across the cliffs of Coatepec Mountain, where open views stretch across Natlan.",
-                image: "assets/images/coatepec-mountain-card.png"
+                image: "assets/images/Coatepec_Mountain.png"
             },
             {
                 eyebrow: "03 | YOUR NATLAN JOURNEY",
                 heading: "Tezcatepetonco Range",
                 desc: "Traverse the rugged, canyon-carved trails of the Tezcatepetonco Range, a dramatic finish for travelers who enjoy highland terrain.",
-                image: "assets/images/tezcatepetonco-range-card.png"
+                image: "assets/images/Tezcatepetonco_Range.png"
             }
         ],
         guide: {
@@ -880,7 +880,7 @@ const NATION_PACKAGES = {
         title: "Megalithic Secrets and the Ancient Sacred Spire",
         duration: "7 DAYS / 6 NIGHTS",
         price: "Php 35,500",
-        overviewImage: "assets/images/tepecac-stadium-card.png",
+        overviewImage: "assets/images/Land_of_Myriad_Megaliths.png",
         overviewDesc: "Traverse the towering volcanic pillars and forgotten earthen statues across the Land of Myriad Megaliths. Pay homage to ancestral legends at the sacred Pyro Archon Temple before ascending the cloud-capped, ceremonial heights of the Ancient Sacred Mountain.",
         included: [
             "7 Days and 6 Nights Hotel Accommodation at Weary Inn, Stadium of Sacred Flame",
@@ -893,19 +893,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR NATLAN JOURNEY",
                 heading: "Land of Myriad Megaliths",
                 desc: "Traverse the towering volcanic pillars and forgotten earthen statues across the Land of Myriad Megaliths, a landscape built on ancient stone.",
-                image: "assets/images/land-of-myriad-megaliths-card.png"
+                image: "assets/images/Land_of_Myriad_Megaliths.png"
             },
             {
                 eyebrow: "02 | YOUR NATLAN JOURNEY",
                 heading: "Pyro Archon Temple",
                 desc: "Pay homage to ancestral legends at the sacred Pyro Archon Temple, a solemn stop tied to Natlan's oldest traditions.",
-                image: "assets/images/pyro-archon-temple-card.png"
+                image: "assets/images/Pyro_Archon_Temple.png"
             },
             {
                 eyebrow: "03 | YOUR NATLAN JOURNEY",
                 heading: "Ancient Sacred Mountain",
                 desc: "Ascend the cloud-capped, ceremonial heights of the Ancient Sacred Mountain for a dramatic final view over Natlan.",
-                image: "assets/images/ancient-sacred-mountain-card.png"
+                image: "assets/images/Ancient_Sacred_Mountain.png"
             }
         ],
         guide: {

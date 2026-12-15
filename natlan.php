@@ -84,14 +84,14 @@
 
                 <article class="selection-card active" data-package="PKG-NATL-01">
                     <div class="selection-card-img">
-                        <img src="assets/images/tepecac-stadium-card.png" alt="Roaring Arenas and Canyon Echoes">
+                        <img src="assets/images/Tepeacac_Stadium.png" alt="Roaring Arenas and Canyon Echoes">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">3 Days / 2 Nights</span>
                         <h3 class="selection-title">Natlan</h3>
                         <p class="selection-pkg-name">Roaring Arenas and Canyon Echoes</p>
                         <ul class="selection-stops">
-                            <li>Tepecac Stadium</li>
+                            <li>Tepeacac Stadium</li>
                             <li>Children of the Echoes Canyon</li>
                             <li>People of the Springs Basin</li>
                         </ul>
@@ -104,7 +104,7 @@
 
                 <article class="selection-card" data-package="PKG-NATL-02">
                     <div class="selection-card-img">
-                        <img src="assets/images/people-of-the-springs-basin-card.png" alt="Turquoise Waters and Jagged Ridge Horizons">
+                        <img src="assets/images/Ameyalco_Waters.png" alt="Turquoise Waters and Jagged Ridge Horizons">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">5 Days / 4 Nights</span>
@@ -124,7 +124,7 @@
 
                 <article class="selection-card" data-package="PKG-NATL-03">
                     <div class="selection-card-img">
-                        <img src="assets/images/tepecac-stadium-card.png" alt="Megalithic Secrets and the Ancient Sacred Spire">
+                        <img src="assets/images/Land_of_Myriad_Megaliths.png" alt="Megalithic Secrets and the Ancient Sacred Spire">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">7 Days / 6 Nights</span>
@@ -155,13 +155,13 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/tepecac-stadium-card.png" alt="Natlan Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/Tepeacac_Stadium.png" alt="Natlan Overview" class="overview-photo">
                     <h3 class="overview-caption-title">NATLAN</h3>
                 </div>
 
                 <div class="overview-right">
                     <p id="overviewDesc" class="overview-desc">
-                        Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepecac Stadium. Trek through the towering, gem-streaked ravines of Children of the Echoes Canyon before relaxing in the soothing, vaporous waters of the People of the Springs basin.
+                        Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepeacac Stadium. Trek through the towering, gem-streaked ravines of Children of the Echoes Canyon before relaxing in the soothing, vaporous waters of the People of the Springs basin.
                     </p>
 
                     <div class="overview-pricing">
@@ -188,13 +188,13 @@
                     <div class="itinerary-slide" data-slide="0">
                         <div class="itinerary-text">
                             <span class="itinerary-eyebrow">01 | YOUR NATLAN JOURNEY</span>
-                            <h3 class="itinerary-heading">Tepecac Stadium</h3>
+                            <h3 class="itinerary-heading">Tepeacac Stadium</h3>
                             <p class="itinerary-desc">
-                                Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepecac Stadium, the heart of Natlan's arena culture.
+                                Feel the pulse of primal combat, cheers, and sacred braziers at the grand Tepeacac Stadium, the heart of Natlan's arena culture.
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/tepecac-stadium-card.png" alt="Tepecac Stadium">
+                            <img src="assets/images/Tepeacac_Stadium.png" alt="Tepeacac Stadium">
                         </div>
                     </div>
 
@@ -207,7 +207,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/children-of-the-echoes-canyon-card.png" alt="Children of the Echoes Canyon">
+                            <img src="assets/images/Children_of_the_Echoes_Canyon.png" alt="Children of the Echoes Canyon">
                         </div>
                     </div>
 
@@ -220,7 +220,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/people-of-the-springs-basin-card.png" alt="People of the Springs Basin">
+                            <img src="assets/images/People_of_the_Springs_Basin.png" alt="People of the Springs Basin">
                         </div>
                     </div>
 

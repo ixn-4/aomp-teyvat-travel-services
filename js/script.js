@@ -135,15 +135,15 @@ const PACKAGE_DATA = {
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 12000,
-        bannerImage: "../assets/images/natlan-trip-image.png",
-        itinerary: ["Tepecac Stadium", "Children of the Echoes Canyon", "People of the Springs Basin"]
+        bannerImage: "../assets/images/Tepeacac_Stadium.png",
+        itinerary: ["Tepeacac Stadium", "Children of the Echoes Canyon", "People of the Springs Basin"]
     },
     "PKG-NATL-02": {
         name: "Natlan — Turquoise Waters and Jagged Ridge Horizons",
         duration: "5 Days / 4 Nights",
         nights: 4,
         pricePerPerson: 22000,
-        bannerImage: "../assets/images/natlan-trip-image.png",
+        bannerImage: "../assets/images/Ameyalco_Waters.png",
         itinerary: ["Ameyalco Waters", "Coatepec Mountain", "Tezcatepetonco Range"]
     },
     "PKG-NATL-03": {
@@ -151,7 +151,7 @@ const PACKAGE_DATA = {
         duration: "7 Days / 6 Nights",
         nights: 6,
         pricePerPerson: 35500,
-        bannerImage: "../assets/images/natlan-trip-image.png",
+        bannerImage: "../assets/images/Land_of_Myriad_Megaliths.png",
         itinerary: ["Land of Myriad Megaliths", "Pyro Archon Temple", "Ancient Sacred Mountain"]
     },
 
