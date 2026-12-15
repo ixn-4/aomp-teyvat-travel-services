@@ -84,7 +84,7 @@
 
                 <article class="selection-card active" data-package="PKG-SUME-01">
                     <div class="selection-card-img">
-                        <img src="assets/images/sumeru-city-academy-card.png" alt="Canopy City to Border Outpost">
+                        <img src="assets/images/Sumeru_City.png" alt="Canopy City to Border Outpost">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">3 Days / 2 Nights</span>
@@ -104,7 +104,7 @@
 
                 <article class="selection-card" data-package="PKG-SUME-02">
                     <div class="selection-card-img">
-                        <img src="assets/images/sumeru-city-academy-card.png" alt="Scholarly Heights and Varuna's Downpour">
+                        <img src="assets/images/Apam_Woods.png" alt="Scholarly Heights and Varuna's Downpour">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">5 Days / 4 Nights</span>
@@ -124,7 +124,7 @@
 
                 <article class="selection-card" data-package="PKG-SUME-03">
                     <div class="selection-card-img">
-                        <img src="assets/images/sumeru-city-academy-card.png" alt="Sacred Gardens to the Timeless Sands">
+                        <img src="assets/images/Pardis_Dhyai.png" alt="Sacred Gardens to the Timeless Sands">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">7 Days / 6 Nights</span>
@@ -155,7 +155,7 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/sumeru-city-academy-card.png" alt="Sumeru Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/Sumeru_City.png" alt="Sumeru Overview" class="overview-photo">
                     <h3 class="overview-caption-title">SUMERU</h3>
                 </div>
 
@@ -194,7 +194,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/sumeru-city-academy-card.png" alt="Sumeru City">
+                            <img src="assets/images/Sumeru_City.png" alt="Sumeru City">
                         </div>
                     </div>
 
@@ -207,7 +207,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/gandharva-ville-card.png" alt="Gandharva Ville">
+                            <img src="assets/images/Gandharva_Ville.png" alt="Gandharva Ville">
                         </div>
                     </div>
 
@@ -220,7 +220,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/caravan-ribat-card.png" alt="Caravan Ribat">
+                            <img src="assets/images/Caravan_Ribat.png" alt="Caravan Ribat">
                         </div>
                     </div>
 

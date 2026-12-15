@@ -83,7 +83,7 @@ const PACKAGE_DATA = {
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 11800,
-        bannerImage: "../assets/images/sumeru-trip-image.png",
+        bannerImage: "../assets/images/Sumeru_City.png",
         itinerary: ["Sumeru City", "Gandharva Ville", "Caravan Ribat"]
     },
     "PKG-SUME-02": {
@@ -91,7 +91,7 @@ const PACKAGE_DATA = {
         duration: "5 Days / 4 Nights",
         nights: 4,
         pricePerPerson: 26000,
-        bannerImage: "../assets/images/sumeru-trip-image.png",
+        bannerImage: "../assets/images/Apam_Woods.png",
         itinerary: ["Sumeru City", "Sanctuary of Surasthana", "Apam Woods"]
     },
     "PKG-SUME-03": {
@@ -99,7 +99,7 @@ const PACKAGE_DATA = {
         duration: "7 Days / 6 Nights",
         nights: 6,
         pricePerPerson: 39500,
-        bannerImage: "../assets/images/sumeru-trip-image.png",
+        bannerImage: "../assets/images/Pardis_Dhyai.png",
         itinerary: ["Sumeru City", "Pardis Dhyai", "Eternal Oasis"]
     },
 

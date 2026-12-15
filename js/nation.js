@@ -518,7 +518,7 @@ const NATION_PACKAGES = {
         title: "Canopy City to Border Outpost",
         duration: "3 DAYS / 2 NIGHTS",
         price: "Php 11,800",
-        overviewImage: "assets/images/sumeru-city-academy-card.png",
+        overviewImage: "assets/images/Sumeru_City.png",
         overviewDesc: "Navigate the sweeping botanical terraces, lively bazaars, and intellectual halls of Sumeru City. Wander beneath the colossal leaves and tranquil treehouses of Gandharva Ville before arriving at the sturdy desert gateway of Caravan Ribat.",
         included: [
             "3 Days and 2 Nights Hotel Accommodation at Shapur Hotel",
@@ -531,19 +531,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SUMERU JOURNEY",
                 heading: "Sumeru City",
                 desc: "Navigate the sweeping botanical terraces, lively bazaars, and intellectual halls of Sumeru City, where knowledge and greenery grow together.",
-                image: "assets/images/sumeru-city-academy-card.png"
+                image: "assets/images/Sumeru_City.png"
             },
             {
                 eyebrow: "02 | YOUR SUMERU JOURNEY",
                 heading: "Gandharva Ville",
                 desc: "Wander beneath the colossal leaves and tranquil treehouses of Gandharva Ville, a quieter forest settlement on the edge of the city.",
-                image: "assets/images/gandharva-ville-card.png"
+                image: "assets/images/Gandharva_Ville.png"
             },
             {
                 eyebrow: "03 | YOUR SUMERU JOURNEY",
                 heading: "Caravan Ribat",
                 desc: "Arrive at the sturdy desert gateway of Caravan Ribat, where forest roads meet the edge of the desert.",
-                image: "assets/images/caravan-ribat-card.png"
+                image: "assets/images/Caravan_Ribat.png"
             }
         ],
         guide: {
@@ -563,7 +563,7 @@ const NATION_PACKAGES = {
         title: "Scholarly Heights and Varuna's Downpour",
         duration: "5 DAYS / 4 NIGHTS",
         price: "Php 26,000",
-        overviewImage: "assets/images/sumeru-city-academy-card.png",
+        overviewImage: "assets/images/Apam_Woods.png",
         overviewDesc: "Admire the vibrant urban foliage of Sumeru City before ascending to the tranquil, domed heights of the Sanctuary of Surasthana. Venture deep beneath the mist-laden, glowing tree canopies of Apam Woods where ancient rain mechanisms hum with life.",
         included: [
             "5 Days and 4 Nights Hotel Accommodation at Shapur Hotel",
@@ -576,19 +576,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SUMERU JOURNEY",
                 heading: "Sumeru City",
                 desc: "Admire the vibrant urban foliage of Sumeru City before heading toward the city's higher, quieter spaces.",
-                image: "assets/images/sumeru-city-academy-card.png"
+                image: "assets/images/Sumeru_City.png"
             },
             {
                 eyebrow: "02 | YOUR SUMERU JOURNEY",
                 heading: "Sanctuary of Surasthana",
                 desc: "Ascend to the tranquil, domed heights of the Sanctuary of Surasthana, a calm and elevated stop above the city.",
-                image: "assets/images/sanctuary-of-surasthana-card.png"
+                image: "assets/images/Sanctuary_of_Surasthana.png"
             },
             {
                 eyebrow: "03 | YOUR SUMERU JOURNEY",
                 heading: "Apam Woods",
                 desc: "Venture deep beneath the mist-laden, glowing tree canopies of Apam Woods, where ancient rain mechanisms hum with life.",
-                image: "assets/images/apam-woods-card.png"
+                image: "assets/images/Apam_Woods.png"
             }
         ],
         guide: {
@@ -608,7 +608,7 @@ const NATION_PACKAGES = {
         title: "Sacred Gardens to the Timeless Sands",
         duration: "7 DAYS / 6 NIGHTS",
         price: "Php 39,500",
-        overviewImage: "assets/images/sumeru-city-academy-card.png",
+        overviewImage: "assets/images/Pardis_Dhyai.png",
         overviewDesc: "Discover the cosmopolitan splendor of Sumeru City before finding quiet contemplation amid the ornate glasshouses of Pardis Dhyai. Journey beyond the shifting golden desert dunes to behold the suspended, crystal-water marvel of the Eternal Oasis.",
         included: [
             "7 Days and 6 Nights Hotel Accommodation at Shapur Hotel",
@@ -621,19 +621,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SUMERU JOURNEY",
                 heading: "Sumeru City",
                 desc: "Discover the cosmopolitan splendor of Sumeru City, where bazaars, terraces, and scholarly halls set the stage for the journey.",
-                image: "assets/images/sumeru-city-academy-card.png"
+                image: "assets/images/Sumeru_City.png"
             },
             {
                 eyebrow: "02 | YOUR SUMERU JOURNEY",
                 heading: "Pardis Dhyai",
                 desc: "Find quiet contemplation amid the ornate glasshouses and gardens of Pardis Dhyai, a calm green retreat before the desert.",
-                image: "assets/images/pardis-dhyai-card.png"
+                image: "assets/images/Pardis_Dhyai.png"
             },
             {
                 eyebrow: "03 | YOUR SUMERU JOURNEY",
                 heading: "Eternal Oasis",
                 desc: "Journey beyond the shifting golden desert dunes to behold the suspended, crystal-water marvel of the Eternal Oasis.",
-                image: "assets/images/eternal-oasis-card.png"
+                image: "assets/images/Eternal_Oasis.png"
             }
         ],
         guide: {
