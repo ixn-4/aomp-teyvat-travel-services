@@ -654,7 +654,7 @@ const NATION_PACKAGES = {
         title: "Sunken Castles and Weeping Willows",
         duration: "3 DAYS / 2 NIGHTS",
         price: "Php 11,800",
-        overviewImage: "assets/images/court-of-fontaine-card.png",
+        overviewImage: "assets/images/Annapausis.png",
         overviewDesc: "Dive into the submerged, dream-like corridors and fairy-tale remnants of Annapausis. Unearth the buried imperial legacy and marble colonnades of Caesareum Palace before roaming the mist-draped shores and weeping willows of Erinnyes Forest.",
         included: [
             "3 Days and 2 Nights Hotel Accommodation at Hotel Bouffes d'ete, Court of Fontaine",
@@ -667,19 +667,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR FONTAINE JOURNEY",
                 heading: "Annapausis",
                 desc: "Dive into the submerged, dream-like corridors and fairy-tale remnants of Annapausis, a quiet and otherworldly start to the journey.",
-                image: "assets/images/annapausis-card.png"
+                image: "assets/images/Annapausis.png"
             },
             {
                 eyebrow: "02 | YOUR FONTAINE JOURNEY",
                 heading: "Caesareum Palace",
                 desc: "Unearth the buried imperial legacy and marble colonnades of Caesareum Palace, a monument to Fontaine's older, submerged history.",
-                image: "assets/images/caesareum-palace-card.png"
+                image: "assets/images/Caesareum_Palace.png"
             },
             {
                 eyebrow: "03 | YOUR FONTAINE JOURNEY",
                 heading: "Erinnyes Forest",
                 desc: "Roam the mist-draped shores and weeping willows of Erinnyes Forest, where quiet paths and old legends surround the waters.",
-                image: "assets/images/erinnyes-forest-card.png"
+                image: "assets/images/Erinnyes_Forest.png"
             }
         ],
         guide: {
@@ -699,7 +699,7 @@ const NATION_PACKAGES = {
         title: "Subterranean Crystals and Operatic Heights",
         duration: "5 DAYS / 4 NIGHTS",
         price: "Php 24,000",
-        overviewImage: "assets/images/opera-epiclese-card.png",
+        overviewImage: "assets/images/Opera_Epiclese.png",
         overviewDesc: "Explore the glowing, cavernous depths and raw industrial wonder of the Geode Mine Shaft. Dress for an evening of unmatched drama, melody, and judgment at the Opera Epiclese, followed by a visit to the ethereal sunlit waters of the Real Annapausis.",
         included: [
             "5 Days and 4 Nights Hotel Accommodation at Hotel Bouffes d'ete, Court of Fontaine",
@@ -712,19 +712,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR FONTAINE JOURNEY",
                 heading: "Geode Mine Shaft",
                 desc: "Explore the glowing, cavernous depths and raw industrial wonder of the Geode Mine Shaft, where light and machinery meet underground.",
-                image: "assets/images/geode-mine-shaft-card.png"
+                image: "assets/images/Geode_Mine_Shaft.png"
             },
             {
                 eyebrow: "02 | YOUR FONTAINE JOURNEY",
                 heading: "Opera Epiclese",
                 desc: "Dress for an evening of unmatched drama, melody, and judgment at the Opera Epiclese, the grand stage at the heart of Fontaine's legal and artistic life.",
-                image: "assets/images/opera-epiclese-card.png"
+                image: "assets/images/Opera_Epiclese.png"
             },
             {
                 eyebrow: "03 | YOUR FONTAINE JOURNEY",
                 heading: "Real Annapausis",
                 desc: "Visit the ethereal sunlit waters of the Real Annapausis, a quieter counterpoint to the submerged ruins that share its name.",
-                image: "assets/images/real-annapausis-card.png"
+                image: "assets/images/The_Real_Annapausis.png"
             }
         ],
         guide: {
@@ -744,7 +744,7 @@ const NATION_PACKAGES = {
         title: "Primordial Vistas and Abyssal Remains",
         duration: "7 DAYS / 6 NIGHTS",
         price: "Php 31,000",
-        overviewImage: "assets/images/lucine-fountain-card.png",
+        overviewImage: "assets/images/Merusea_Village.png",
         overviewDesc: "Witness the cosmic, reality-bending marvels sealed within the Genesis of a Certain Micro-Universe. Meet gentle Melusines inside the pastel-hued, subterranean haven of Merusea Village before gazing upon the colossal, fossilized horn-peaks of the Elynas Skull.",
         included: [
             "7 Days and 6 Nights Hotel Accommodation at Hotel Bouffes d'ete, Court of Fontaine",
@@ -757,19 +757,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR FONTAINE JOURNEY",
                 heading: "Genesis of a Certain Micro-Universe",
                 desc: "Witness the cosmic, reality-bending marvels sealed within the Genesis of a Certain Micro-Universe, one of Fontaine's most surreal sites.",
-                image: "assets/images/genesis-of-a-certain-micro-universe-card.png"
+                image: "assets/images/Genesis_of_a_Certain_Micro-Universe.png"
             },
             {
                 eyebrow: "02 | YOUR FONTAINE JOURNEY",
                 heading: "Merusea Village",
                 desc: "Meet gentle Melusines inside the pastel-hued, subterranean haven of Merusea Village and see a softer side of Fontaine's underwater world.",
-                image: "assets/images/merusea-village-card.png"
+                image: "assets/images/Merusea_Village.png"
             },
             {
                 eyebrow: "03 | YOUR FONTAINE JOURNEY",
                 heading: "Elynas Skull",
                 desc: "Gaze upon the colossal, fossilized horn-peaks of the Elynas Skull, a landmark that reminds travelers of the scale of Fontaine's oldest mysteries.",
-                image: "assets/images/elynas-skull-card.png"
+                image: "assets/images/Elynas_Skull.png"
             }
         ],
         guide: {

@@ -109,7 +109,7 @@ const PACKAGE_DATA = {
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 11800,
-        bannerImage: "../assets/images/court-of-fontaine-card.png",
+        bannerImage: "../assets/images/Annapausis.png",
         itinerary: ["Annapausis", "Caesareum Palace", "Erinnyes Forest"]
     },
     "PKG-FONT-02": {
@@ -117,7 +117,7 @@ const PACKAGE_DATA = {
         duration: "5 Days / 4 Nights",
         nights: 4,
         pricePerPerson: 24000,
-        bannerImage: "../assets/images/opera-epiclese-card.png",
+        bannerImage: "../assets/images/Opera_Epiclese.png",
         itinerary: ["Geode Mine Shaft", "Opera Epiclese", "Real Annapausis"]
     },
     "PKG-FONT-03": {
@@ -125,7 +125,7 @@ const PACKAGE_DATA = {
         duration: "7 Days / 6 Nights",
         nights: 6,
         pricePerPerson: 31000,
-        bannerImage: "../assets/images/lucine-fountain-card.png",
+        bannerImage: "../assets/images/Lucine_Fountain.png",
         itinerary: ["Genesis of a Certain Micro-Universe", "Merusea Village", "Elynas Skull"]
     },
 

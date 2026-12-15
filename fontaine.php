@@ -87,7 +87,7 @@
                 <!-- PKG-FONT-01 -->
                 <article class="selection-card active" data-package="PKG-FONT-01">
                     <div class="selection-card-img">
-                        <img src="assets/images/court-of-fontaine-card.png" alt="Sunken Castles and Weeping Willows - Fontaine">
+                        <img src="assets/images/Annapausis.png" alt="Sunken Castles and Weeping Willows - Fontaine">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">3 Days / 2 Nights</span>
@@ -108,7 +108,7 @@
                 <!-- PKG-FONT-02 -->
                 <article class="selection-card" data-package="PKG-FONT-02">
                     <div class="selection-card-img">
-                        <img src="assets/images/opera-epiclese-card.png" alt="Subterranean Crystals and Operatic Heights - Fontaine">
+                        <img src="assets/images/Opera_Epiclese.png" alt="Subterranean Crystals and Operatic Heights - Fontaine">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">5 Days / 4 Nights</span>
@@ -129,7 +129,7 @@
                 <!-- PKG-FONT-03 -->
                 <article class="selection-card" data-package="PKG-FONT-03">
                     <div class="selection-card-img">
-                        <img src="assets/images/lucine-fountain-card.png" alt="Primordial Vistas and Abyssal Remains - Fontaine">
+                        <img src="assets/images/Merusea_Village.png" alt="Primordial Vistas and Abyssal Remains - Fontaine">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">7 Days / 6 Nights</span>
@@ -160,7 +160,7 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/fontaine-overview-card.png" alt="Fontaine Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/fontaine.png" alt="Fontaine Overview" class="overview-photo">
                     <h3 class="overview-caption-title">FONTAINE</h3>
                 </div>
 
@@ -199,7 +199,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/court-of-fontaine-card.png" alt="Annapausis">
+                            <img src="assets/images/Annapausis.png" alt="Annapausis">
                         </div>
                     </div>
 
@@ -212,7 +212,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/opera-epiclese-card.png" alt="Caesareum Palace">
+                            <img src="assets/images/Opera_Epiclese.png" alt="Caesareum Palace">
                         </div>
                     </div>
 
@@ -225,7 +225,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/lucine-fountain-card.png" alt="Erinnyes Forest">
+                            <img src="assets/images/Erinnyes_Forest.png" alt="Erinnyes Forest">
                         </div>
                     </div>
 
