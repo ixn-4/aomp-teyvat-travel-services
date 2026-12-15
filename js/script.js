@@ -161,7 +161,7 @@ const PACKAGE_DATA = {
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 12500,
-        bannerImage: "../assets/images/snezhnaya-trip-image.png",
+        bannerImage: "../assets/images/Zapolyarny_Palace_Outskirts.png",
         itinerary: ["Zapolyarny Palace Outskirts", "Frost-bound Valleys", "Glacial Outposts"]
     },
     "PKG-SNEZ-02": {
@@ -169,7 +169,7 @@ const PACKAGE_DATA = {
         duration: "5 Days / 4 Nights",
         nights: 4,
         pricePerPerson: 22000,
-        bannerImage: "../assets/images/snezhnaya-trip-image.png",
+        bannerImage: "../assets/images/Volkodlak_Tundra.png",
         itinerary: ["Volkodlak Tundra", "Pale Crown Palace", "Korolevskiy Theater"]
     },
     "PKG-SNEZ-03": {
@@ -177,7 +177,7 @@ const PACKAGE_DATA = {
         duration: "7 Days / 6 Nights",
         nights: 6,
         pricePerPerson: 34000,
-        bannerImage: "../assets/images/snezhnaya-trip-image.png",
+        bannerImage: "../assets/images/Flamefeather_Valley.png",
         itinerary: ["Flamefeather Valley", "Tidesong Cavern", "Cloudborne Altar"]
     }
 };

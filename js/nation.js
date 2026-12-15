@@ -926,7 +926,7 @@ const NATION_PACKAGES = {
         title: "Imperial Outskirts and Frozen Bastions",
         duration: "3 DAYS / 2 NIGHTS",
         price: "Php 12,500",
-        overviewImage: "assets/images/zapolyarny-palace-outskirts-card.png",
+        overviewImage: "assets/images/Zapolyarny_Palace_Outskirts.png",
         overviewDesc: "Behold the silver spires and solemn authority lining the outskirts of the majestic Zapolyarny Palace. Brave the winds whistling through pristine Frost-bound Valleys, and meet hardened sentries stationed within rugged Glacial Outposts.",
         included: [
             "3 Days and 2 Nights Hotel Accommodation in Snezhnograd City",
@@ -939,19 +939,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Zapolyarny Palace Outskirts",
                 desc: "Behold the silver spires and solemn authority lining the outskirts of the majestic Zapolyarny Palace.",
-                image: "assets/images/zapolyarny-palace-outskirts-card.png"
+                image: "assets/images/Zapolyarny_Palace_Outskirts.png"
             },
             {
                 eyebrow: "02 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Frost-bound Valleys",
                 desc: "Brave the winds whistling through pristine Frost-bound Valleys, where snow and silence define the landscape.",
-                image: "assets/images/frost-bound-valleys-card.png"
+                image: "assets/images/Frost-bound_Valleys.png"
             },
             {
                 eyebrow: "03 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Glacial Outposts",
                 desc: "Meet hardened sentries stationed within rugged Glacial Outposts, a stark and remote final stop.",
-                image: "assets/images/glacial-outpost-card.png"
+                image: "assets/images/Glacial_Outposts.png"
             }
         ],
         guide: {
@@ -971,7 +971,7 @@ const NATION_PACKAGES = {
         title: "Tundra Wilderness and Sovereign Stages",
         duration: "5 DAYS / 4 NIGHTS",
         price: "Php 22,000",
-        overviewImage: "assets/images/zapolyarny-palace-outskirts-card.png",
+        overviewImage: "assets/images/Volkodlak_Tundra.png",
         overviewDesc: "Traverse the trackless, wolf-haunted wilderness across the windswept Volkodlak Tundra. Stand before the austere grandeur of the Pale Crown Palace, then enjoy an evening of opera and ballet at the prestigious Korolevskiy Theater.",
         included: [
             "5 Days and 4 Nights Hotel Accommodation in Snezhnograd City",
@@ -984,19 +984,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Volkodlak Tundra",
                 desc: "Traverse the trackless, wolf-haunted wilderness across the windswept Volkodlak Tundra, a raw and open landscape.",
-                image: "assets/images/volkodlak-tundra-card.png"
+                image: "assets/images/Volkodlak_Tundra.png"
             },
             {
                 eyebrow: "02 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Pale Crown Palace",
                 desc: "Stand before the austere grandeur of the Pale Crown Palace, a cold and imposing architectural landmark.",
-                image: "assets/images/pale-crown-palace-card.png"
+                image: "assets/images/Pale_Crown_Palace.png"
             },
             {
                 eyebrow: "03 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Korolevskiy Theater",
                 desc: "Enjoy an evening of opera and ballet at the prestigious Korolevskiy Theater, a warm cultural close to a cold journey.",
-                image: "assets/images/korolevskiy-theater-card.png"
+                image: "assets/images/Korolevskiy_Theater.png"
             }
         ],
         guide: {
@@ -1016,7 +1016,7 @@ const NATION_PACKAGES = {
         title: "Thermal Canyons and Celestial Heights",
         duration: "7 DAYS / 6 NIGHTS",
         price: "Php 34,000",
-        overviewImage: "assets/images/frost-bound-valleys-card.png",
+        overviewImage: "assets/images/Flamefeather_Valley.png",
         overviewDesc: "Marvel at the geothermal geysers and fiery mineral rifts running through Flamefeather Valley. Listen to echoing, crystalline ocean winds deep inside Tidesong Cavern before scaling the snowbound peak of Cloudborne Altar.",
         included: [
             "7 Days and 6 Nights Hotel Accommodation in Snezhnograd City",
@@ -1029,19 +1029,19 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Flamefeather Valley",
                 desc: "Marvel at the geothermal geysers and fiery mineral rifts running through Flamefeather Valley, a rare warm pocket in the cold.",
-                image: "assets/images/flamefeather-valley-card.png"
+                image: "assets/images/Flamefeather_Valley.png"
             },
             {
                 eyebrow: "02 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Tidesong Cavern",
                 desc: "Listen to echoing, crystalline ocean winds deep inside Tidesong Cavern, where water and stone shape the sound.",
-                image: "assets/images/tidesong-cavern-card.png"
+                image: "assets/images/Tidesong_Cavern.png"
             },
             {
                 eyebrow: "03 | YOUR SNEZHNAYA JOURNEY",
                 heading: "Cloudborne Altar",
                 desc: "Scale the snowbound peak of Cloudborne Altar for a high, cold, and dramatic final view.",
-                image: "assets/images/cloudborne-altar-card.png"
+                image: "assets/images/Cloudborne_Altar.png"
             }
         ],
         guide: {

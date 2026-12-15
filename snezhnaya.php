@@ -84,7 +84,7 @@
 
                 <article class="selection-card active" data-package="PKG-SNEZ-01">
                     <div class="selection-card-img">
-                        <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Imperial Outskirts and Frozen Bastions">
+                        <img src="assets/images/Zapolyarny_Palace_Outskirts.png" alt="Imperial Outskirts and Frozen Bastions">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">3 Days / 2 Nights</span>
@@ -104,7 +104,7 @@
 
                 <article class="selection-card" data-package="PKG-SNEZ-02">
                     <div class="selection-card-img">
-                        <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Tundra Wilderness and Sovereign Stages">
+                        <img src="assets/images/Volkodlak_Tundra.png" alt="Tundra Wilderness and Sovereign Stages">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">5 Days / 4 Nights</span>
@@ -124,7 +124,7 @@
 
                 <article class="selection-card" data-package="PKG-SNEZ-03">
                     <div class="selection-card-img">
-                        <img src="assets/images/frost-bound-valleys-card.png" alt="Thermal Canyons and Celestial Heights">
+                        <img src="assets/images/Flamefeather_Valley.png" alt="Thermal Canyons and Celestial Heights">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">7 Days / 6 Nights</span>
@@ -155,7 +155,7 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Snezhnaya Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/Zapolyarny_Palace_Outskirts.png" alt="Snezhnaya Overview" class="overview-photo">
                     <h3 class="overview-caption-title">SNEZHNAYA</h3>
                 </div>
 
@@ -194,7 +194,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/zapolyarny-palace-outskirts-card.png" alt="Zapolyarny Palace Outskirts">
+                            <img src="assets/images/Zapolyarny_Palace_Outskirts.png" alt="Zapolyarny Palace Outskirts">
                         </div>
                     </div>
 
@@ -207,7 +207,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/frost-bound-valleys-card.png" alt="Frost-bound Valleys">
+                            <img src="assets/images/Frost-bound_Valleys.png" alt="Frost-bound Valleys">
                         </div>
                     </div>
 
@@ -220,7 +220,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/glacial-outpost-card.png" alt="Glacial Outposts">
+                            <img src="assets/images/Glacial_Outposts.png" alt="Glacial Outposts">
                         </div>
                     </div>
 
