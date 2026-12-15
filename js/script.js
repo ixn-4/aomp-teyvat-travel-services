@@ -5,7 +5,7 @@ const PACKAGE_DATA = {
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 11500,
-        bannerImage: "../assets/images/Cider_Lake.jpg",
+        bannerImage: "../assets/images/Cider_Lake_png",
         itinerary: ["Cider Lake", "Windrise", "Cathedral of Mondstadt"]
     },
     "PKG-MOND-02": {
