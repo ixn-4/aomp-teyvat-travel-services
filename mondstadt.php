@@ -87,7 +87,7 @@
                 <!-- PKG-MOND-01 -->
                 <article class="selection-card active" data-package="PKG-MOND-01">
                     <div class="selection-card-img">
-                        <img src="assets/images/Cider_Lake_png" alt="Breezes of Faith and Freedom - Cider Lake">
+                        <img src="assets/images/Cider_Lake.png" alt="Breezes of Faith and Freedom - Cider Lake">
                     </div>
                     <div class="selection-card-body">
                         <span class="selection-duration">3 Days / 2 Nights</span>
@@ -160,7 +160,7 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/Cider_Lake_png" alt="Mondstadt Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/Cider_Lake.png" alt="Mondstadt Overview" class="overview-photo">
                     <h3 class="overview-caption-title">MONDSTADT</h3>
                 </div>
 
@@ -199,7 +199,7 @@
                             </p>
                         </div>
                         <div class="itinerary-image">
-                            <img src="assets/images/Cider_Lake_png" alt="Cider Lake">
+                            <img src="assets/images/Cider_Lake.png" alt="Cider Lake">
                         </div>
                     </div>
 

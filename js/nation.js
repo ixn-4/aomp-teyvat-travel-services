@@ -110,7 +110,7 @@ const NATION_PACKAGES = {
         title: "Breezes of Faith and Freedom",
         duration: "3 DAYS / 2 NIGHTS",
         price: "Php 11,500",
-        overviewImage: "assets/images/Cider_Lake_png",
+        overviewImage: "assets/images/Cider_Lake.png",
         overviewDesc: "Unwind by the gentle shores of Cider Lake before strolling beneath the ancient, rustling branches of Vennessa's tree at Windrise. Conclude your journey in the city center to marvel at the soaring arches and timeless hymns inside the grand Cathedral of Mondstadt.",
         included: [
             "3 Days and 2 Nights Hotel Accommodation",
@@ -123,7 +123,7 @@ const NATION_PACKAGES = {
                 eyebrow: "01 | YOUR MONDSTADT JOURNEY",
                 heading: "Cider Lake",
                 desc: "A pristine freshwater lake with a vast, crystal-clear surface that has remained unchanged for countless years. Its waters are so clear that the lakebed can be seen beneath the surface, while its cool and refreshing taste provides the perfect source for Mondstadt's renowned ciders and wines. Today, Cider Lake stands as one of the most recognizable symbols of Mondstadt.",
-                image: "assets/images/Cider_Lake_png"
+                image: "assets/images/Cider_Lake.png"
             },
             {
                 eyebrow: "02 | YOUR MONDSTADT JOURNEY",
