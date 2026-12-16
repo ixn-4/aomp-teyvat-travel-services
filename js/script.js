@@ -125,7 +125,7 @@ const PACKAGE_DATA = {
         duration: "7 Days / 6 Nights",
         nights: 6,
         pricePerPerson: 31000,
-        bannerImage: "../assets/images/Lucine_Fountain.png",
+        bannerImage: "../assets/images/Merusea_Village.png",
         itinerary: ["Genesis of a Certain Micro-Universe", "Merusea Village", "Elynas Skull"]
     },
 
