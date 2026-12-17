@@ -1060,9 +1060,39 @@ const NATION_PACKAGES = {
    4. NATION PACKAGE SWITCHER LOGIC
    ========================================================= */
 function initNationPackageSwitcher(carouselApi) {
+    const grid = document.querySelector(".package-selection-grid");
     const cards = document.querySelectorAll(".selection-card");
     const buttons = document.querySelectorAll(".selection-btn");
-    if (!cards.length || !buttons.length) return;
+    if (!grid || !cards.length || !buttons.length) return;
+
+    const parentContainer = grid.parentElement;
+    let shell = parentContainer.querySelector(".package-carousel-shell");
+    let prevBtn, nextBtn;
+
+    if (!shell) {
+        shell = document.createElement("div");
+        shell.className = "package-carousel-shell";
+        parentContainer.insertBefore(shell, grid);
+        shell.appendChild(grid);
+
+        prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "package-carousel-btn package-carousel-prev";
+        prevBtn.setAttribute("aria-label", "Previous packages");
+        prevBtn.innerHTML = "&#8249;";
+
+        nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "package-carousel-btn package-carousel-next";
+        nextBtn.setAttribute("aria-label", "Next packages");
+        nextBtn.innerHTML = "&#8250;";
+
+        shell.insertBefore(prevBtn, grid);
+        shell.appendChild(nextBtn);
+    } else {
+        prevBtn = shell.querySelector(".package-carousel-prev");
+        nextBtn = shell.querySelector(".package-carousel-next");
+    }
 
     const overviewDesc = document.getElementById("overviewDesc");
     const overviewDuration = document.getElementById("overviewDuration");
@@ -1081,9 +1111,64 @@ function initNationPackageSwitcher(carouselApi) {
     const guideChecklist = document.getElementById("guideChecklist");
     const guideReminder = document.getElementById("guideReminder");
 
+    function updateCarouselButtons() {
+        if (!prevBtn || !nextBtn) return;
+        const maxScroll = grid.scrollWidth - grid.clientWidth;
+        prevBtn.disabled = grid.scrollLeft <= 1;
+        nextBtn.disabled = grid.scrollLeft >= maxScroll - 1;
+    }
+
+    function scrollCarousel(direction) {
+        const firstCard = grid.querySelector(".selection-card");
+        if (!firstCard) return;
+        const gap = parseFloat(getComputedStyle(grid).gap) || 24;
+        const step = firstCard.getBoundingClientRect().width + gap;
+        grid.scrollBy({ left: direction * step, behavior: "smooth" });
+    }
+
+    if (prevBtn && !prevBtn.dataset.bound) {
+        prevBtn.dataset.bound = "1";
+        prevBtn.addEventListener("click", () => scrollCarousel(-1));
+    }
+    if (nextBtn && !nextBtn.dataset.bound) {
+        nextBtn.dataset.bound = "1";
+        nextBtn.addEventListener("click", () => scrollCarousel(1));
+    }
+    if (!grid.dataset.scrollBound) {
+        grid.dataset.scrollBound = "1";
+        grid.addEventListener("scroll", updateCarouselButtons, { passive: true });
+        window.addEventListener("resize", updateCarouselButtons);
+    }
+
+    function applySelectionLayout(hasSelection) {
+        const isCarousel = hasSelection && cards.length > 3;
+        grid.classList.toggle("is-carousel", isCarousel);
+        shell.classList.toggle("carousel-active", isCarousel);
+
+        if (isCarousel) {
+            requestAnimationFrame(() => {
+                const activeCard = grid.querySelector(".selection-card.active");
+                if (activeCard) {
+                    const gridRect = grid.getBoundingClientRect();
+                    const cardRect = activeCard.getBoundingClientRect();
+                    if (cardRect.left < gridRect.left) {
+                        grid.scrollBy({ left: cardRect.left - gridRect.left, behavior: "auto" });
+                    } else if (cardRect.right > gridRect.right) {
+                        grid.scrollBy({ left: cardRect.right - gridRect.right, behavior: "auto" });
+                    }
+                }
+                updateCarouselButtons();
+            });
+        } else {
+            grid.scrollTo({ left: 0, behavior: "auto" });
+            updateCarouselButtons();
+        }
+    }
+
     function clearSelection() {
         document.body.classList.remove("package-selected");
         cards.forEach((card) => card.classList.remove("active"));
+        applySelectionLayout(false);
     }
 
     function renderPackage(pkgId, options = {}) {
@@ -1142,6 +1227,8 @@ function initNationPackageSwitcher(carouselApi) {
         cards.forEach((card) => {
             card.classList.toggle("active", card.dataset.package === pkgId);
         });
+
+        applySelectionLayout(true);
 
         if (carouselApi) carouselApi.reset();
 
