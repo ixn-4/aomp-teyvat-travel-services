@@ -50,6 +50,14 @@ a {
     color: inherit;
 }
 
+/* Hide detail sections until a package is clicked */
+body:not(.package-selected) #overview,
+body:not(.package-selected) #itinerary,
+body:not(.package-selected) #packages,
+body:not(.package-selected) #guide {
+    display: none !important;
+}
+
 /* -------------------- HERO SECTION -------------------- */
 .hero-container {
     margin-top: 0px;
