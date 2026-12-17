@@ -82,7 +82,7 @@
         <div class="section-container">
             <div class="package-selection-grid">
 
-                <article class="selection-card active" data-package="PKG-LIYU-01">
+                <article class="selection-card" data-package="PKG-LIYU-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Liyue_Harbor.png" alt="Reeds of Dihua and Subterranean Wonders">
                     </div>

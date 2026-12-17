@@ -82,7 +82,7 @@
         <div class="section-container">
             <div class="package-selection-grid">
 
-                <article class="selection-card active" data-package="PKG-INAZ-01">
+                <article class="selection-card" data-package="PKG-INAZ-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Narukami_Island.png" alt="Shrine Whispers and Sunlit Shoals">
                     </div>

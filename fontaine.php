@@ -85,7 +85,7 @@
             <div class="package-selection-grid">
 
                 <!-- PKG-FONT-01 -->
-                <article class="selection-card active" data-package="PKG-FONT-01">
+                <article class="selection-card" data-package="PKG-FONT-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Annapausis.png" alt="Sunken Castles and Weeping Willows - Fontaine">
                     </div>

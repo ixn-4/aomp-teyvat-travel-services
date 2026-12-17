@@ -85,7 +85,7 @@
             <div class="package-selection-grid">
 
                 <!-- PKG-MOND-01 -->
-                <article class="selection-card active" data-package="PKG-MOND-01">
+                <article class="selection-card" data-package="PKG-MOND-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Cider_Lake.png" alt="Breezes of Faith and Freedom - Cider Lake">
                     </div>
@@ -101,6 +101,48 @@
                         <div class="selection-footer">
                             <span class="selection-price">Php 11,500</span>
                             <a href="?package=PKG-MOND-01" class="btn-gold selection-btn" data-package="PKG-MOND-01">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- PKG-MOND-01 -->
+                <article class="selection-card" data-package="PKG-MOND-01">
+                    <div class="selection-card-img">
+                        <img src="assets/images/Cider_Lake.png" alt="Breezes of Faith and Freedom - Cider Lake">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">3 Days / 2 Nights</span>
+                        <h3 class="selection-title">Mondstadt</h3>
+                        <p class="selection-pkg-name">Breezes of Faith and Freedom</p>
+                        <ul class="selection-stops">
+                            <li>Cider Lake</li>
+                            <li>Windrise</li>
+                            <li>Cathedral of Mondstadt</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 11,500</span>
+                            <a href="?package=PKG-MOND-01" class="btn-gold selection-btn" data-package="PKG-MOND-01">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- PKG-MOND-02 -->
+                <article class="selection-card" data-package="PKG-MOND-02">
+                    <div class="selection-card-img">
+                        <img src="assets/images/Starfell_Lake.png" alt="Windswept Lakeshore to Harbor Gateway - Starfell Lake">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">5 Days / 4 Nights</span>
+                        <h3 class="selection-title">Mondstadt</h3>
+                        <p class="selection-pkg-name">Windswept Lakeshore to Harbor Gateway</p>
+                        <ul class="selection-stops">
+                            <li>Starfell Lake</li>
+                            <li>Windrise</li>
+                            <li>Dornman Port</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 19,500</span>
+                            <a href="?package=PKG-MOND-02" class="btn-gold selection-btn" data-package="PKG-MOND-02">VIEW PACKAGE</a>
                         </div>
                     </div>
                 </article>
@@ -147,6 +189,27 @@
                     </div>
                 </article>
 
+                <!-- PKG-MOND-03 -->
+                <article class="selection-card" data-package="PKG-MOND-03">
+                    <div class="selection-card-img">
+                        <img src="assets/images/Dragonspine.png" alt="Winds of the Past and Frost of the Summit - Dragonspine">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">7 Days / 6 Nights</span>
+                        <h3 class="selection-title">Mondstadt</h3>
+                        <p class="selection-pkg-name">Winds of the Past and Frost of the Summit</p>
+                        <ul class="selection-stops">
+                            <li>Dragonspine</li>
+                            <li>Decarabian Tower</li>
+                            <li>Windrest Peak</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 30,000</span>
+                            <a href="?package=PKG-MOND-03" class="btn-gold selection-btn" data-package="PKG-MOND-03">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article>
+                
             </div>
         </div>
     </section>

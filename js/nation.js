@@ -1062,7 +1062,7 @@ const NATION_PACKAGES = {
 function initNationPackageSwitcher(carouselApi) {
     const cards = document.querySelectorAll(".selection-card");
     const buttons = document.querySelectorAll(".selection-btn");
-    if (!buttons.length) return;
+    if (!cards.length || !buttons.length) return;
 
     const overviewDesc = document.getElementById("overviewDesc");
     const overviewDuration = document.getElementById("overviewDuration");
@@ -1081,9 +1081,19 @@ function initNationPackageSwitcher(carouselApi) {
     const guideChecklist = document.getElementById("guideChecklist");
     const guideReminder = document.getElementById("guideReminder");
 
+    function clearSelection() {
+        document.body.classList.remove("package-selected");
+        cards.forEach((card) => card.classList.remove("active"));
+    }
+
     function renderPackage(pkgId) {
         const pkg = NATION_PACKAGES[pkgId];
-        if (!pkg) return;
+        if (!pkg) {
+            clearSelection();
+            return;
+        }
+
+        document.body.classList.add("package-selected");
 
         if (overviewDesc) overviewDesc.textContent = pkg.overviewDesc;
         if (overviewDuration) overviewDuration.textContent = pkg.duration;
@@ -1146,12 +1156,11 @@ function initNationPackageSwitcher(carouselApi) {
             renderPackage(btn.dataset.package);
         });
     });
-
-    const params = new URLSearchParams(window.location.search);
-    const firstCard = document.querySelector(".selection-card");
-    const defaultPkg = firstCard ? firstCard.dataset.package : "";
-    const initialPkg = params.get("package") || defaultPkg;
-    if (initialPkg && NATION_PACKAGES[initialPkg]) {
-        renderPackage(initialPkg);
+    
+    const url = new URL(window.location);
+    if (url.searchParams.has("package")) {
+        url.searchParams.delete("package");
+        history.replaceState({}, "", url);
     }
+    clearSelection();
 }
