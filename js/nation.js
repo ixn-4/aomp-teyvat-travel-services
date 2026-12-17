@@ -1086,7 +1086,7 @@ function initNationPackageSwitcher(carouselApi) {
         cards.forEach((card) => card.classList.remove("active"));
     }
 
-    function renderPackage(pkgId) {
+    function renderPackage(pkgId, options = {}) {
         const pkg = NATION_PACKAGES[pkgId];
         if (!pkg) {
             clearSelection();
@@ -1148,15 +1148,27 @@ function initNationPackageSwitcher(carouselApi) {
         const url = new URL(window.location);
         url.searchParams.set("package", pkgId);
         history.replaceState({}, "", url);
+
+        if (options.scrollToOverview) {
+            requestAnimationFrame(() => {
+                const overviewSection = document.getElementById("overview");
+                if (overviewSection) {
+                    overviewSection.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }
+            });
+        }
     }
 
     buttons.forEach((btn) => {
         btn.addEventListener("click", (e) => {
             e.preventDefault();
-            renderPackage(btn.dataset.package);
+            renderPackage(btn.dataset.package, { scrollToOverview: true });
         });
     });
-    
+
     const url = new URL(window.location);
     if (url.searchParams.has("package")) {
         url.searchParams.delete("package");
