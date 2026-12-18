@@ -1111,63 +1111,175 @@ function initNationPackageSwitcher(carouselApi) {
     const guideChecklist = document.getElementById("guideChecklist");
     const guideReminder = document.getElementById("guideReminder");
 
-    function updateCarouselButtons() {
-        if (!prevBtn || !nextBtn) return;
-        const maxScroll = grid.scrollWidth - grid.clientWidth;
-        prevBtn.disabled = grid.scrollLeft <= 1;
-        nextBtn.disabled = grid.scrollLeft >= maxScroll - 1;
+    const originalCards = Array.from(cards);
+    let visibleCount = 3;
+    let cloneCount = 3;
+    let currentIndex = 0;
+    let isTransitioning = false;
+    let track = null;
+
+    function getVisibleCount() {
+        if (window.innerWidth <= 820) return 1;
+        if (window.innerWidth <= 1024) return 2;
+        return 3;
     }
 
-    function scrollCarousel(direction) {
-        const firstCard = grid.querySelector(".selection-card");
+    function ensureTrack() {
+        if (track) return;
+        track = document.createElement("div");
+        track.className = "package-carousel-track";
+
+        Array.from(grid.querySelectorAll(".selection-card")).forEach((card) => {
+            track.appendChild(card);
+        });
+
+        grid.appendChild(track);
+
+        track.addEventListener("transitionend", (e) => {
+            if (e.target !== track) return;
+            if (e.propertyName !== "transform") return;
+            if (!grid.classList.contains("is-carousel")) return;
+            isTransitioning = false;
+
+            const totalOriginal = originalCards.length;
+            if (currentIndex >= totalOriginal) {
+                currentIndex = 0;
+                updatePosition(false);
+            } else if (currentIndex < 0) {
+                currentIndex = totalOriginal - 1;
+                updatePosition(false);
+            }
+        });
+    }
+
+    function unwrapTrack() {
+        if (!track) return;
+        Array.from(track.querySelectorAll(".selection-card")).forEach((card) => {
+            grid.appendChild(card);
+        });
+        track.remove();
+        track = null;
+    }
+
+    function removeClonesOnly() {
+        if (track) {
+            track.querySelectorAll(".selection-card.is-clone").forEach((el) => el.remove());
+            track.style.transition = "none";
+            track.style.transform = "none";
+        }
+        isTransitioning = false;
+    }
+
+    function destroyClones() {
+        removeClonesOnly();
+        unwrapTrack();
+        grid.style.transition = "none";
+        grid.style.transform = "none";
+        currentIndex = 0;
+    }
+
+    function setupClones() {
+        ensureTrack();
+        removeClonesOnly();
+
+        visibleCount = getVisibleCount();
+        cloneCount = visibleCount;
+
+        const headClones = originalCards.slice(-cloneCount).map((card) => {
+            const clone = card.cloneNode(true);
+            clone.classList.add("is-clone");
+            clone.setAttribute("aria-hidden", "true");
+            return clone;
+        });
+
+        const tailClones = originalCards.slice(0, cloneCount).map((card) => {
+            const clone = card.cloneNode(true);
+            clone.classList.add("is-clone");
+            clone.setAttribute("aria-hidden", "true");
+            return clone;
+        });
+
+        headClones.forEach((c) => track.insertBefore(c, track.firstChild));
+        tailClones.forEach((c) => track.appendChild(c));
+
+        currentIndex = 0;
+    }
+
+    function updatePosition(animate) {
+        if (!grid.classList.contains("is-carousel")) return;
+        if (!track) return;
+        const firstCard = track.children[0];
         if (!firstCard) return;
-        const gap = parseFloat(getComputedStyle(grid).gap) || 24;
-        const step = firstCard.getBoundingClientRect().width + gap;
-        grid.scrollBy({ left: direction * step, behavior: "smooth" });
+
+        const cardWidth = firstCard.getBoundingClientRect().width;
+        if (!cardWidth) return;
+        if (!grid.clientWidth) return;
+
+        const gap = parseFloat(getComputedStyle(track).gap) || 24;
+        const offset = (currentIndex + cloneCount) * (cardWidth + gap);
+
+        track.style.transition = animate
+            ? "transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1)"
+            : "none";
+        track.style.transform = `translateX(-${offset}px)`;
+    }
+
+    function moveBy(direction) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        currentIndex += direction;
+        updatePosition(true);
     }
 
     if (prevBtn && !prevBtn.dataset.bound) {
         prevBtn.dataset.bound = "1";
-        prevBtn.addEventListener("click", () => scrollCarousel(-1));
+        prevBtn.addEventListener("click", () => moveBy(-1));
     }
     if (nextBtn && !nextBtn.dataset.bound) {
         nextBtn.dataset.bound = "1";
-        nextBtn.addEventListener("click", () => scrollCarousel(1));
+        nextBtn.addEventListener("click", () => moveBy(1));
     }
-    if (!grid.dataset.scrollBound) {
-        grid.dataset.scrollBound = "1";
-        grid.addEventListener("scroll", updateCarouselButtons, { passive: true });
-        window.addEventListener("resize", updateCarouselButtons);
+
+    window.addEventListener("resize", () => {
+        if (!grid.classList.contains("is-carousel")) return;
+        const newVisible = getVisibleCount();
+        if (newVisible !== visibleCount) {
+            setupClones();
+            syncActiveClone();
+        } else {
+            updatePosition(false);
+        }
+    });
+
+    function syncActiveClone() {
+        const container = track || grid;
+        const activeId = container.querySelector(".selection-card.active:not(.is-clone)")?.dataset.package;
+        if (!activeId) return;
+        const idx = originalCards.findIndex((c) => c.dataset.package === activeId);
+        if (idx === -1) return;
+        currentIndex = idx;
+        updatePosition(false);
     }
 
     function applySelectionLayout(hasSelection) {
-        const isCarousel = hasSelection && cards.length > 3;
+        const isCarousel = hasSelection && originalCards.length > 3;
         grid.classList.toggle("is-carousel", isCarousel);
         shell.classList.toggle("carousel-active", isCarousel);
 
         if (isCarousel) {
             requestAnimationFrame(() => {
-                const activeCard = grid.querySelector(".selection-card.active");
-                if (activeCard) {
-                    const gridRect = grid.getBoundingClientRect();
-                    const cardRect = activeCard.getBoundingClientRect();
-                    if (cardRect.left < gridRect.left) {
-                        grid.scrollBy({ left: cardRect.left - gridRect.left, behavior: "auto" });
-                    } else if (cardRect.right > gridRect.right) {
-                        grid.scrollBy({ left: cardRect.right - gridRect.right, behavior: "auto" });
-                    }
-                }
-                updateCarouselButtons();
+                setupClones();
+                syncActiveClone();
+                requestAnimationFrame(() => updatePosition(false));
             });
         } else {
-            grid.scrollTo({ left: 0, behavior: "auto" });
-            updateCarouselButtons();
+            destroyClones();
         }
     }
 
     function clearSelection() {
         document.body.classList.remove("package-selected");
-        cards.forEach((card) => card.classList.remove("active"));
+        grid.querySelectorAll(".selection-card").forEach((card) => card.classList.remove("active"));
         applySelectionLayout(false);
     }
 
@@ -1224,7 +1336,7 @@ function initNationPackageSwitcher(carouselApi) {
         }
         if (guideReminder) guideReminder.textContent = pkg.guide.reminder;
 
-        cards.forEach((card) => {
+        grid.querySelectorAll(".selection-card").forEach((card) => {
             card.classList.toggle("active", card.dataset.package === pkgId);
         });
 

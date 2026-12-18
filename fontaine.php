@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/homestyle.css?v=5" />
-    <link rel="stylesheet" href="css/nation.css?v=8" />
+    <link rel="stylesheet" href="css/nation.css?v=12" />
 </head>
 <body data-nation="fontaine">
 
@@ -160,7 +160,7 @@
         <div class="section-container">
             <div class="overview-card">
                 <div class="overview-left">
-                    <img id="overviewImage" src="assets/images/fontaine.png" alt="Fontaine Overview" class="overview-photo">
+                    <img id="overviewImage" src="assets/images/Annapausis.png" alt="Fontaine Overview" class="overview-photo">
                     <h3 class="overview-caption-title">FONTAINE</h3>
                 </div>
 
@@ -386,6 +386,6 @@
     </footer>
 
     <script src="js/homescript.js?v=5" defer></script>
-    <script src="js/nation.js?v=8" defer></script>
+    <script src="js/nation.js?v=12" defer></script>
 </body>
 </html>
