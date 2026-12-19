@@ -224,7 +224,7 @@
     </div>
   </section>
 
-  <!-- TOUR PACKAGES SECTION -->
+<!-- TOUR PACKAGES SECTION -->
   <section id="packages" class="packages-section">
     <div class="section-header-strip">
       <div class="container">
@@ -239,82 +239,124 @@
           <p class="section-subcopy">Thoughtfully chosen journeys. Find the one that speaks to you.</p>
         </div>
 
-        <div class="packages-grid">
-          <article class="package-card">
-            <a href="mondstadt.php" class="package-banner-link" aria-label="Mondstadt - The City of Freedom Expedition">
-              <div class="package-banner">
-                <img src="assets/images/mondstadt-packages.svg" alt="Mondstadt - The City of Freedom Expedition" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">3 Days / 2 Nights</span>
-              <h4 class="package-title">Mondstadt</h4>
-              <p class="package-tagline">The City of Freedom Expedition</p>
-              <ul class="package-highlights">
-                <li>Cider Lake</li>
-                <li>Windrise</li>
-                <li>Cathedral of Mondstadt</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 12,500</span>
-                  <span class="package-per">Per person</span>
-                </div>
-                <a href="client/inquire.php" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
-            </div>
-          </article>
+        <div class="carousel-outer packages-carousel-outer" id="packagesCarousel">
+          <button class="carousel-arrow prev" id="pkgPrevBtn" aria-label="Previous Packages">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
 
-          <article class="package-card">
-            <a href="liyue.php" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
-              <div class="package-banner">
-                <img src="assets/images/liyue-package.svg" alt="Liyue - The Harbor of Stone and Commerce" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">4 Days / 3 Nights</span>
-              <h4 class="package-title">Liyue</h4>
-              <p class="package-tagline">The Harbor of Stone and Commerce</p>
-              <ul class="package-highlights">
-                <li>Liyue Harbor</li>
-                <li>Mt. Aocang</li>
-                <li>Wangshu Inn</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 15,000</span>
-                  <span class="package-per">Per person</span>
+          <div class="carousel-viewport" id="pkgViewport">
+            <div class="carousel-track packages-track" id="pkgTrack">
+              <article class="package-card">
+                <a href="mondstadt.php" class="package-banner-link" aria-label="Mondstadt - The City of Freedom Expedition">
+                  <div class="package-banner">
+                    <img src="assets/images/mondstadt-packages.svg" alt="Mondstadt - The City of Freedom Expedition" />
+                  </div>
+                </a>
+                <div class="package-body">
+                  <span class="package-duration">3 Days / 2 Nights</span>
+                  <h4 class="package-title">Mondstadt</h4>
+                  <p class="package-nation">Mondstadt</p>
+                  <ul class="package-highlights">
+                    <li>Cider Lake</li>
+                    <li>Windrise</li>
+                    <li>Cathedral of Mondstadt</li>
+                  </ul>
+                  <div class="package-footer">
+                    <div class="package-price-box">
+                      <span class="package-price">Php 12,500</span>
+                      <span class="package-per">Per person</span>
+                    </div>
+                    <a href="client/inquire.php" class="btn-gold btn-sm">INQUIRE NOW</a>
+                  </div>
                 </div>
-                <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
-            </div>
-          </article>
+              </article>
 
-          <article class="package-card">
-            <a href="inazuma.php" class="package-banner-link" aria-label="Inazuma - The Realm of Eternal Thunder">
-              <div class="package-banner">
-                <img src="assets/images/inazuma-package.svg" alt="Inazuma - The Realm of Eternal Thunder" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">4 Days / 3 Nights</span>
-              <h4 class="package-title">Inazuma</h4>
-              <p class="package-tagline">The Realm of Eternal Thunder</p>
-              <ul class="package-highlights">
-                <li>Narukami Island Grand Shrine</li>
-                <li>Ritou Trading Port</li>
-                <li>Tenshukaku</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 18,000</span>
-                  <span class="package-per">Per person</span>
+              <article class="package-card">
+                <a href="liyue.php" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
+                  <div class="package-banner">
+                    <img src="assets/images/liyue-package.svg" alt="Liyue - The Harbor of Stone and Commerce" />
+                  </div>
+                </a>
+                <div class="package-body">
+                  <span class="package-duration">4 Days / 3 Nights</span>
+                  <h4 class="package-title">Liyue</h4>
+                  <p class="package-nation">Liyue</p>
+                  <ul class="package-highlights">
+                    <li>Liyue Harbor</li>
+                    <li>Mt. Aocang</li>
+                    <li>Wangshu Inn</li>
+                  </ul>
+                  <div class="package-footer">
+                    <div class="package-price-box">
+                      <span class="package-price">Php 15,000</span>
+                      <span class="package-per">Per person</span>
+                    </div>
+                    <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
+                  </div>
                 </div>
-                <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
+              </article>
+
+              <article class="package-card">
+                <a href="liyue.php" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
+                  <div class="package-banner">
+                    <img src="assets/images/liyue-package.svg" alt="Liyue - The Harbor of Stone and Commerce" />
+                  </div>
+                </a>
+                <div class="package-body">
+                  <span class="package-duration">4 Days / 3 Nights</span>
+                  <h4 class="package-title">Liyue</h4>
+                  <p class="package-nation">Liyue</p>
+                  <ul class="package-highlights">
+                    <li>Liyue Harbor</li>
+                    <li>Mt. Aocang</li>
+                    <li>Wangshu Inn</li>
+                  </ul>
+                  <div class="package-footer">
+                    <div class="package-price-box">
+                      <span class="package-price">Php 15,000</span>
+                      <span class="package-per">Per person</span>
+                    </div>
+                    <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="package-card">
+                <a href="inazuma.php" class="package-banner-link" aria-label="Inazuma - The Realm of Eternal Thunder">
+                  <div class="package-banner">
+                    <img src="assets/images/inazuma-package.svg" alt="Inazuma - The Realm of Eternal Thunder" />
+                  </div>
+                </a>
+                <div class="package-body">
+                  <span class="package-duration">4 Days / 3 Nights</span>
+                  <h4 class="package-title">Inazuma</h4>
+                  <p class="package-nation">Inazuma</p>
+                  <ul class="package-highlights">
+                    <li>Narukami Island Grand Shrine</li>
+                    <li>Ritou Trading Port</li>
+                    <li>Tenshukaku</li>
+                  </ul>
+                  <div class="package-footer">
+                    <div class="package-price-box">
+                      <span class="package-price">Php 18,000</span>
+                      <span class="package-per">Per person</span>
+                    </div>
+                    <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
+                  </div>
+                </div>
+              </article>
             </div>
-          </article>
+          </div>
+
+          <button class="carousel-arrow next" id="pkgNextBtn" aria-label="Next Packages">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
+
       </div>
     </div>
   </section>
@@ -648,15 +690,15 @@
         <h4 class="footer-heading">EXPLORE</h4>
         <div class="footer-two-col-links">
           <ul>
-            <li><a href="mondstadt.html">Mondstadt</a></li>
-            <li><a href="liyue.html">Liyue</a></li>
-            <li><a href="inazuma.html">Inazuma</a></li>
-            <li><a href="sumeru.html">Sumeru</a></li>
+            <li><a href="mondstadt.php">Mondstadt</a></li>
+            <li><a href="liyue.php">Liyue</a></li>
+            <li><a href="inazuma.php">Inazuma</a></li>
+            <li><a href="sumeru.php">Sumeru</a></li>
           </ul>
           <ul>
-            <li><a href="fontaine.html">Fontaine</a></li>
-            <li><a href="natlan.html">Natlan</a></li>
-            <li><a href="snezhnaya.html">Snezhnaya</a></li>
+            <li><a href="fontaine.php">Fontaine</a></li>
+            <li><a href="natlan.php">Natlan</a></li>
+            <li><a href="snezhnaya.php">Snezhnaya</a></li>
           </ul>
         </div>
       </div>

@@ -674,14 +674,13 @@ img {
   cursor: not-allowed;
 }
 
-/* ---- TOUR PACKAGES SECTION ---- */
-.packages-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* ---- TOUR PACKAGES SECTION (CAROUSEL + STATIC CENTERED MODE) ---- */
+.packages-track {
   gap: 28px;
 }
 
 .package-card {
+  flex: 0 0 calc((100% - 56px) / 3); /* 3 cards visible on desktop */
   background-color: var(--white);
   border-radius: 12px;
   overflow: hidden;
@@ -695,6 +694,24 @@ img {
 .package-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-card-hover);
+}
+
+/* When there are only 1–3 packages: hide arrows & center cards */
+.packages-carousel-outer.no-carousel .carousel-arrow {
+  display: none;
+}
+
+.packages-carousel-outer.no-carousel .packages-track {
+  justify-content: center;
+  flex-wrap: wrap;
+  transform: none !important;
+  transition: none !important;
+}
+
+.packages-carousel-outer.no-carousel .package-card {
+  flex: 0 1 360px;
+  width: 100%;
+  max-width: 400px;
 }
 
 .package-banner {
@@ -1223,8 +1240,13 @@ img {
     flex: 0 0 calc((100% - 22px) / 2);
   }
 
-  .packages-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .package-card {
+    flex: 0 0 calc((100% - 28px) / 2); 
+  }
+
+  .packages-carousel-outer.no-carousel .package-card {
+    flex: 0 1 calc(50% - 14px);
+    max-width: 420px;
   }
 
   .about-asymmetric-grid {
@@ -1237,7 +1259,6 @@ img {
     gap: 16px;
   }
 
-  /* Interleave split headers with their corresponding columns on mobile/tablet */
   .split-section {
     display: flex;
     flex-direction: column;
@@ -1420,8 +1441,20 @@ img {
     height: 36px;
   }
 
-  .packages-grid {
-    grid-template-columns: 1fr;
+  .package-card {
+    flex: 0 0 100%; 
+  }
+
+  .packages-carousel-outer.no-carousel .packages-track {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .packages-carousel-outer.no-carousel .package-card {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
   }
 
   .about-asymmetric-grid {
