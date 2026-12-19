@@ -570,30 +570,3 @@ a {
         display: none;
     }
 }
-
-
-.nav-menu .nav-link.nav-login {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: #1979C4;
-  color: #ffffff;
-  padding: 6px 12px;
-  border-radius: 6px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.nav-menu .nav-link.nav-login:hover {
-  background-color: #13609c;
-  color: #ffffff;
-}
-
-.nav-menu .nav-link.nav-login .login-icon {
-  width: 25px;
-  height: 20px;
-  display: block;
-  flex-shrink: 0;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
-}
