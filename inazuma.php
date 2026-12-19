@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/homestyle.css?v=5" />
-    <link rel="stylesheet" href="css/nation.css?v=5" />
+    <link rel="stylesheet" href="css/nation.css?v=12" />
 </head>
 <body data-nation="inazuma">
 
@@ -82,7 +82,7 @@
         <div class="section-container">
             <div class="package-selection-grid">
 
-                <article class="selection-card active" data-package="PKG-INAZ-01">
+                <article class="selection-card" data-package="PKG-INAZ-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Narukami_Island.png" alt="Shrine Whispers and Sunlit Shoals">
                     </div>
@@ -369,6 +369,6 @@
     </footer>
 
     <script src="js/homescript.js?v=5" defer></script>
-    <script src="js/nation.js?v=5" defer></script>
+    <script src="js/nation.js?v=12" defer></script>
 </body>
 </html>
