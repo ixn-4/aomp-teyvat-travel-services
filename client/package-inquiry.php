@@ -1,3 +1,96 @@
+<?php
+session_start();
+
+// ==================== CACHE-CONTROL HEADERS ====================
+// Prevent browser back-button caching of authenticated pages
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
+header("Expires: 0");
+
+// ==================== TRAVELER NAME RESOLUTION ====================
+// Resolve the logged-in user's actual name from query/POST/session.
+// Email addresses are never treated as a name: candidates containing
+// "@" (e.g. an email stored as the login identifier by older sessions)
+// are skipped so the Full Name field never shows an address such as
+// madlee@gmail.com. The email itself still auto-fills Email Address
+// separately below.
+$nameSources = [
+    $_GET['full_name'] ?? null,
+    $_GET['traveler_name'] ?? null,
+    $_GET['name'] ?? null,
+    $_POST['full_name'] ?? null,
+    $_POST['traveler_name'] ?? null,
+    $_POST['name'] ?? null,
+];
+
+$sessionFirstName = trim((string)($_SESSION['first_name'] ?? ''));
+$sessionLastName = trim((string)($_SESSION['last_name'] ?? ''));
+$combinedSessionName = trim($sessionFirstName . ' ' . $sessionLastName);
+if ($combinedSessionName !== '') {
+    $nameSources[] = $combinedSessionName;
+}
+
+foreach (['full_name', 'traveler_name', 'name', 'client_name', 'username'] as $nameKey) {
+    $nameSources[] = $_SESSION[$nameKey] ?? null;
+}
+
+$travelerName = '';
+foreach ($nameSources as $nameSource) {
+    if (!is_string($nameSource)) {
+        continue;
+    }
+    $nameSource = trim($nameSource);
+    if ($nameSource !== '' && strpos($nameSource, '@') === false) {
+        $travelerName = $nameSource;
+        break;
+    }
+}
+
+$nameFromServer = $travelerName !== '';
+
+if (!$nameFromServer) {
+    $travelerName = 'Traveler Name';
+}
+
+// ==================== SESSION AUTO-FILL ====================
+// Full Name: same filtered session sources (combined first/last name
+// first, then the name aliases). Falls back to empty (placeholder)
+// when no real name is stored yet — never to the email address.
+$prefillFullName = '';
+$sessionNameSources = [];
+if ($combinedSessionName !== '') {
+    $sessionNameSources[] = $combinedSessionName;
+}
+foreach (['full_name', 'traveler_name', 'name', 'client_name', 'username'] as $nameKey) {
+    $sessionNameSources[] = $_SESSION[$nameKey] ?? null;
+}
+foreach ($sessionNameSources as $sessionNameSource) {
+    if (!is_string($sessionNameSource)) {
+        continue;
+    }
+    $sessionNameSource = trim($sessionNameSource);
+    if ($sessionNameSource !== '' && strpos($sessionNameSource, '@') === false) {
+        $prefillFullName = $sessionNameSource;
+        break;
+    }
+}
+
+$prefillEmail = trim((string)($_SESSION['email'] ?? ''));
+if ($prefillEmail === '') {
+    $sessionUsername = $_SESSION['username'] ?? '';
+    if (is_string($sessionUsername) && strpos($sessionUsername, '@') !== false) {
+        $prefillEmail = trim($sessionUsername);
+    }
+}
+
+$prefillPhone = trim((string)(
+    $_SESSION['phone_number']
+    ?? $_SESSION['phoneNumber']
+    ?? $_SESSION['phone']
+    ?? ''
+));
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,194 +106,244 @@
 </head>
 <body>
 
-    <!-- CLIENT TOP NAVIGATION -->
-    <header class="client-navbar">
-        <a href="../home.php#home" class="client-logo">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="client-navbar overview-header">
+        <a href="../home.html" class="client-logo">
             <img src="../assets/images/travel-logo-blue.png" alt="Teyvat Travel Services">
         </a>
 
-        <nav class="client-nav-links" aria-label="Primary Navigation">
-            <a href="../home.php#home">Home</a>
-            <a href="../home.php#destinations">Destinations</a>
-            <a href="../home.php#packages">Packages</a>
-            <a href="../home.php#about">About Us</a>
-            <a href="../home.php#faq">FAQs</a>
-            <a href="../home.php#other-services">Others</a>
-        </nav>
+        <div class="client-nav-right overview-header-actions">
+            <a href="../home.html" class="overview-view-website">View website</a>
+
+            <div class="overview-user-box">
+                <span class="overview-traveler-name traveler-name" data-name-from-server="<?php echo $nameFromServer ? '1' : '0'; ?>"><?php echo htmlspecialchars($travelerName, ENT_QUOTES, 'UTF-8'); ?></span>
+                <a href="logout.php" class="overview-signout" id="signOutLink">Sign out</a>
+            </div>
+        </div>
     </header>
 
-    <!-- HERO BANNER -->
-    <section class="client-hero">
-        <span class="client-hero-eyebrow">YOUR NEXT JOURNEY STARTS WITH A CONVERSATION</span>
-        <h1 class="client-hero-title">Make Time for Your Teyvat Travel</h1>
-        <p class="client-hero-subtitle">Choose a package, pick your dates, and let our travel team take it from here.</p>
-    </section>
+    <main class="overview-main">
 
-    <!-- PACKAGE INQUIRY MAIN LAYOUT -->
-    <main class="pkg-inquiry-main">
-        <div class="pkg-inquiry-grid">
+        <!-- ==================== SUB-NAVIGATION TABS ==================== -->
+        <nav class="overview-tabs" aria-label="Client Portal Navigation">
+            <a href="overview.php" class="overview-tab">Overview</a>
+            <a href="inquiry.php" class="overview-tab active" aria-current="page">Inquiry Management</a>
+            <a href="booking.php" class="overview-tab">Booking Updates</a>
+        </nav>
 
-            <!-- LEFT COLUMN: INQUIRY FORM -->
-            <section class="pkg-form-card">
-                <h2 class="client-form-title" id="pkgFormHeading">Package Inquiry Form</h2>
+        <!-- ==================== HERO SECTION ==================== -->
+        <section class="overview-hero">
+            <span class="overview-eyebrow">YOUR NEXT JOURNEY STARTS WITH A CONVERSATION</span>
+            <h1 class="overview-title">Make Time for Your Teyvat Travel</h1>
+            <p class="overview-subtitle">Choose a package, pick your dates, and let our travel team take it from here.</p>
+        </section>
 
-                <form id="packageInquiryForm" class="client-form" novalidate>
-                    <div class="client-form-row">
-                        <div class="client-form-group">
-                            <label for="pkgFullName">Full Name <span class="required-star">*</span></label>
-                            <input type="text" id="pkgFullName" name="fullName" class="client-input" placeholder="Your full name" required>
-                            <small class="client-error-msg" id="pkgFullNameError"></small>
+        <!-- ==================== PACKAGE INQUIRY LAYOUT ==================== -->
+        <section class="pkg-inquiry-section">
+            <div class="pkg-inquiry-grid">
+
+                <!-- LEFT COLUMN: INQUIRY FORM -->
+                <section class="pkg-form-card">
+                    <h2 class="client-form-title" id="pkgFormHeading">Package Inquiry Form</h2>
+
+                    <form id="packageInquiryForm" class="client-form" novalidate>
+
+                        <!-- TRAVEL DETAILS -->
+                        <div class="pkg-travel-details">
+                            <h3 class="pkg-section-heading">Travel Details</h3>
+
+                            <div class="client-form-group">
+                                <label for="pkgSelect">Travel Package <span class="required-star">*</span></label>
+                                <select id="pkgSelect" name="travelPackage" class="client-input pkg-select" required>
+                                    <option value="">Choose a travel package</option>
+                                    <option value="mondstadt">Mondstadt — 3 Days / 2 Nights (Php 12,500 per person)</option>
+                                    <option value="liyue">Liyue — 4 Days / 3 Nights (Php 15,000 per person)</option>
+                                    <option value="inazuma">Inazuma — 4 Days / 3 Nights (Php 18,000 per person)</option>
+                                    <option value="sumeru">Sumeru — 3 Days / 2 Nights (Php 12,500 per person)</option>
+                                    <option value="fontaine">Fontaine — 3 Days / 2 Nights (Php 12,500 per person)</option>
+                                    <option value="natlan">Natlan — 3 Days / 2 Nights (Php 12,500 per person)</option>
+                                    <option value="snezhnaya">Snezhnaya — 3 Days / 2 Nights (Php 12,500 per person)</option>
+                                </select>
+                                <small class="client-error-msg" id="pkgSelectError"></small>
+                            </div>
+
+                            <div class="client-form-row">
+                                <div class="client-form-group">
+                                    <label for="departureDate">Departure Date <span class="required-star">*</span></label>
+                                    <input type="date" id="departureDate" name="departureDate" class="client-input" required>
+                                    <small class="client-error-msg" id="departureDateError"></small>
+                                </div>
+
+                                <div class="client-form-group">
+                                    <label for="returnDate">Return Date <span class="required-star">*</span></label>
+                                    <input type="date" id="returnDate" name="returnDate" class="client-input" required>
+                                    <small class="client-error-msg" id="returnDateError"></small>
+                                </div>
+                            </div>
+
+                            <div class="client-form-group pkg-slots-group">
+                                <label for="pkgAvailableSlots">Available Slots</label>
+                                <span id="pkgAvailableSlots" class="pkg-slots-value">—</span>
+                                <small class="client-error-msg" id="pkgSlotsError"></small>
+                            </div>
+
+                            <div class="client-form-row pkg-travelers-total-row">
+                                <div class="pkg-travelers-col">
+                                    <label for="numTravelers">Number of Travelers <span class="required-star">*</span></label>
+                                    <div class="traveler-stepper">
+                                        <button type="button" class="stepper-btn" id="decrementTravelers" aria-label="Decrease number of travelers">&minus;</button>
+                                        <span class="stepper-value" id="travelerCountDisplay">1</span>
+                                        <button type="button" class="stepper-btn" id="incrementTravelers" aria-label="Increase number of travelers">+</button>
+                                    </div>
+                                    <input type="hidden" id="numTravelers" name="numTravelers" value="1">
+                                    <small class="client-error-msg" id="numTravelersError"></small>
+                                </div>
+                                <div class="pkg-total-col">
+                                    <div class="pkg-total-label">Total Price</div>
+                                    <div class="pkg-total-value pkg-total-placeholder" id="pkgTotalDisplay">Select a package</div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="client-form-group">
-                            <label for="pkgEmail">Email Address <span class="required-star">*</span></label>
-                            <input type="email" id="pkgEmail" name="emailAddress" class="client-input" placeholder="you@example.com" required>
-                            <small class="client-error-msg" id="pkgEmailError"></small>
-                        </div>
-                    </div>
+                        <!-- TRAVELER DETAILS -->
+                        <div class="pkg-traveler-details">
+                            <h3 class="pkg-section-heading">Traveler Details</h3>
 
-                    <div class="client-form-row">
-                        <div class="client-form-group">
-                            <label for="pkgPhone">Phone Number <span class="required-star">*</span></label>
-                            <input type="tel" id="pkgPhone" name="phoneNumber" class="client-input" placeholder="Country code and phone number" required>
-                            <small class="client-error-msg" id="pkgPhoneError"></small>
-                        </div>
+                            <div class="client-form-row pkg-name-email-row">
+                                <div class="client-form-group">
+                                    <label for="pkgFullName">Full Name <span class="required-star">*</span></label>
+                                    <input type="text" id="pkgFullName" name="fullName" class="client-input" placeholder="Your full name" value="<?php echo htmlspecialchars($prefillFullName, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="name" required>
+                                    <small class="client-error-msg" id="pkgFullNameError"></small>
+                                </div>
 
-                        <div class="client-form-group">
-                            <label for="pkgAge">Age <span class="required-star">*</span></label>
-                            <input type="number" id="pkgAge" name="age" class="client-input" placeholder="Your age" min="1" max="120" required>
-                            <small class="client-error-msg" id="pkgAgeError"></small>
-                        </div>
-                    </div>
+                                <div class="client-form-group">
+                                    <label for="pkgEmail">Email Address <span class="required-star">*</span></label>
+                                    <input type="email" id="pkgEmail" name="emailAddress" class="client-input" placeholder="you@example.com" value="<?php echo htmlspecialchars($prefillEmail, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" required>
+                                    <small class="client-error-msg" id="pkgEmailError"></small>
+                                </div>
+                            </div>
 
-                    <div class="client-form-group">
-                        <label for="pkgSelect">Travel Package <span class="required-star">*</span></label>
-                        <select id="pkgSelect" name="travelPackage" class="client-input pkg-select" required>
-                            <option value="">Choose a travel package</option>
+                            <div class="client-form-row pkg-phone-age-row">
+                                <div class="client-form-group">
+                                    <label for="pkgPhone">Phone Number</label>
+                                    <input type="tel" id="pkgPhone" name="phoneNumber" class="client-input" placeholder="Country code and phone number" value="<?php echo htmlspecialchars($prefillPhone, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="tel">
+                                    <small class="client-error-msg" id="pkgPhoneError"></small>
+                                </div>
 
-                            <!-- Mondstadt -->
-                            <option value="PKG-MOND-01">Mondstadt — Breezes of Faith and Freedom (3D/2N)</option>
-                            <option value="PKG-MOND-02">Mondstadt — Windswept Lakeshore to Harbor Gateway (5D/4N)</option>
-                            <option value="PKG-MOND-03">Mondstadt — Winds of the Past and Frost of the Summit (7D/6N)</option>
+                                <div class="client-form-group">
+                                    <label for="pkgAge">Age</label>
+                                    <input type="number" id="pkgAge" name="age" class="client-input" placeholder="Your age" min="1" max="120">
+                                    <small class="client-error-msg" id="pkgAgeError"></small>
+                                </div>
+                            </div>
 
-                            <!-- Liyue -->
-                            <option value="PKG-LIYU-01">Liyue — Reeds of Dihua and Subterranean Wonders (3D/2N)</option>
-                            <option value="PKG-LIYU-02">Liyue — Mist-Veiled Valleys and Celestial Abodes (5D/4N)</option>
-                            <option value="PKG-LIYU-03">Liyue — Seals of the Dragon and Sacred Waters (7D/6N)</option>
-
-                            <!-- Inazuma -->
-                            <option value="PKG-INAZ-01">Inazuma — Shrine Whispers and Sunlit Shoals (3D/2N)</option>
-                            <option value="PKG-INAZ-02">Inazuma — Docks of Trade to the Sovereign's Keep (5D/4N)</option>
-                            <option value="PKG-INAZ-03">Inazuma — Stormlit Isle to Coral Abyssal Waters (7D/6N)</option>
-
-                            <!-- Sumeru -->
-                            <option value="PKG-SUME-01">Sumeru — Canopy City to Border Outpost (3D/2N)</option>
-                            <option value="PKG-SUME-02">Sumeru — Scholarly Heights and Varuna's Downpour (5D/4N)</option>
-                            <option value="PKG-SUME-03">Sumeru — Sacred Gardens to the Timeless Sands (7D/6N)</option>
-
-                            <!-- Fontaine -->
-                            <option value="PKG-FONT-01">Fontaine — Sunken Castles and Weeping Willows (3D/2N)</option>
-                            <option value="PKG-FONT-02">Fontaine — Subterranean Crystals and Operatic Heights (5D/4N)</option>
-                            <option value="PKG-FONT-03">Fontaine — Primordial Vistas and Abyssal Remains (7D/6N)</option>
-
-                            <!-- Natlan -->
-                            <option value="PKG-NATL-01">Natlan — Roaring Arenas and Canyon Echoes (3D/2N)</option>
-                            <option value="PKG-NATL-02">Natlan — Turquoise Waters and Jagged Ridge Horizons (5D/4N)</option>
-                            <option value="PKG-NATL-03">Natlan — Megalithic Secrets and the Ancient Sacred Spire (7D/6N)</option>
-
-                            <!-- Snezhnaya -->
-                            <option value="PKG-SNEZ-01">Snezhnaya — Imperial Outskirts and Frozen Bastions (3D/2N)</option>
-                            <option value="PKG-SNEZ-02">Snezhnaya — Tundra Wilderness and Sovereign Stages (5D/4N)</option>
-                            <option value="PKG-SNEZ-03">Snezhnaya — Thermal Canyons and Celestial Heights (7D/6N)</option>
-                        </select>
-                        <small class="client-error-msg" id="pkgSelectError"></small>
-                    </div>
-
-                    <div class="client-form-group">
-                        <label for="travelerCountDisplay">Number of Travelers <span class="required-star">*</span></label>
-                        <div class="traveler-stepper">
-                            <button type="button" class="stepper-btn" id="decrementTravelers" aria-label="Decrease number of travelers">&minus;</button>
-                            <span class="stepper-value" id="travelerCountDisplay">1</span>
-                            <button type="button" class="stepper-btn" id="incrementTravelers" aria-label="Increase number of travelers">+</button>
-                        </div>
-                        <input type="hidden" id="numTravelers" name="numTravelers" value="1">
-                    </div>
-
-                    <div class="pkg-total-block">
-                        <div class="pkg-total-label">Total Price</div>
-                        <div class="pkg-total-value pkg-total-placeholder" id="pkgTotalDisplay">Select a package</div>
-                    </div>
-
-                    <div class="client-form-row">
-                        <div class="client-form-group">
-                            <label for="departureDate">Departure Date <span class="required-star">*</span></label>
-                            <input type="date" id="departureDate" name="departureDate" class="client-input" required>
-                            <small class="client-error-msg" id="departureDateError"></small>
+                            <div class="client-form-group">
+                                <label for="pkgMessage">Message/Request</label>
+                                <textarea id="pkgMessage" name="message" class="client-textarea pkg-textarea" placeholder="Accessibility needs, preferred activities, or anything we should know.."></textarea>
+                                <small class="client-error-msg" id="pkgMessageError"></small>
+                            </div>
                         </div>
 
-                        <div class="client-form-group">
-                            <label for="returnDate">Return Date <span class="required-star">*</span></label>
-                            <input type="date" id="returnDate" name="returnDate" class="client-input" required>
-                            <small class="client-error-msg" id="returnDateError"></small>
+                        <p class="client-consent-text">
+                            By submitting, you agree that our travel team may contact you about this inquiry.
+                        </p>
+
+                        <div class="client-form-actions">
+                            <button type="submit" class="btn-pkg-submit">Inquire</button>
                         </div>
+                    </form>
+
+                    <!-- POST-SUBMIT INVOICE / ITEMIZED SUMMARY -->
+                    <div id="pkgConfirm" class="pkg-confirm pkg-hidden">
+                        <h2 class="client-form-title">Inquiry Submitted</h2>
+                        <p class="pkg-invoice-ref"><strong>Invoice Reference:</strong> <span id="invoiceRefDisplay">TTS-0</span></p>
+
+                        <div class="pkg-invoice-grid">
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Package</span>
+                                <span class="pkg-invoice-value" id="confirmPkg">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Duration</span>
+                                <span class="pkg-invoice-value" id="confirmDuration">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Travelers</span>
+                                <span class="pkg-invoice-value" id="confirmTravelers">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Unit Price</span>
+                                <span class="pkg-invoice-value" id="confirmUnitPrice">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Itemized Total</span>
+                                <span class="pkg-invoice-value" id="confirmTotal">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Departure Date</span>
+                                <span class="pkg-invoice-value" id="confirmDeparture">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Return Date</span>
+                                <span class="pkg-invoice-value" id="confirmReturn">—</span>
+                            </div>
+                            <div class="pkg-invoice-row">
+                                <span class="pkg-invoice-label">Status</span>
+                                <span class="pkg-invoice-value pkg-status">Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="pkg-invoice-contact">
+                            <p><strong>Contact:</strong> <span id="confirmName">—</span> · <span id="confirmEmail">—</span> · <span id="confirmPhone">—</span></p>
+                        </div>
+
+                        <button type="button" class="btn-reset-inquiry" id="btnResetInquiry">Send Another Inquiry</button>
                     </div>
+                </section>
 
-                    <div class="client-form-group">
-                        <label for="pkgMessage">Message/Request</label>
-                        <textarea id="pkgMessage" name="message" class="client-textarea pkg-textarea" placeholder="Accessibility needs, preferred activities, or anything we should know..."></textarea>
-                    </div>
-
-                    <p class="client-consent-text">
-                        By submitting, you agree that our travel team may contact you about this inquiry.
-                    </p>
-
-                    <button type="submit" class="btn-pkg-submit">Inquire</button>
-                </form>
-            </section>
-
-            <!-- RIGHT COLUMN: STATE 1 (W/O PACKAGE) & STATE 2 (W PACKAGE) -->
+                <!-- RIGHT COLUMN: STATE 1 (W/O PACKAGE) & STATE 2 (W PACKAGE) -->
             <aside class="pkg-sidebar-card">
 
-                <!-- STATE 1: W/O PACKAGE -->
+                <!-- STATE 1: W/O PACKAGE (USING EXPORTED PACKAGE OPTION CARDS) -->
                 <div id="withoutPackageState">
                     <h2 class="client-form-title pkg-sidebar-title">Travel Packages</h2>
                     <div class="pkg-sidebar-subhead">No package selected</div>
                     <p class="pkg-sidebar-hint">Find your next journey below. Choose a package to complete your travel details.</p>
 
                     <div class="pkg-options-list">
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/mondstadt-package-option.png" alt="Mondstadt Package" class="pkg-option-card-graphic" data-package="PKG-MOND-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-MOND-01">Choose Mondstadt</button>
+                        <article class="pkg-option-card-img" data-package="mondstadt">
+                            <img src="../assets/images/mondstadt-package-option.png" alt="Mondstadt Package" class="pkg-option-card-graphic" data-package="mondstadt">
+                            <button type="button" class="btn-choose-pkg" data-package="mondstadt">Choose Mondstadt</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/liyue-package-option.png" alt="Liyue Package" class="pkg-option-card-graphic" data-package="PKG-LIYU-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-LIYU-01">Choose Liyue</button>
+                        <article class="pkg-option-card-img" data-package="liyue">
+                            <img src="../assets/images/liyue-package-option.png" alt="Liyue Package" class="pkg-option-card-graphic" data-package="liyue">
+                            <button type="button" class="btn-choose-pkg" data-package="liyue">Choose Liyue</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/inazuma-package-option.png" alt="Inazuma Package" class="pkg-option-card-graphic" data-package="PKG-INAZ-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-INAZ-01">Choose Inazuma</button>
+                        <article class="pkg-option-card-img" data-package="inazuma">
+                            <img src="../assets/images/inazuma-package-option.png" alt="Inazuma Package" class="pkg-option-card-graphic" data-package="inazuma">
+                            <button type="button" class="btn-choose-pkg" data-package="inazuma">Choose Inazuma</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/sumeru-package-option.png" alt="Sumeru Package" class="pkg-option-card-graphic" data-package="PKG-SUME-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-SUME-01">Choose Sumeru</button>
+                        <article class="pkg-option-card-img" data-package="sumeru">
+                            <img src="../assets/images/sumeru-package-option.png" alt="Sumeru Package" class="pkg-option-card-graphic" data-package="sumeru">
+                            <button type="button" class="btn-choose-pkg" data-package="sumeru">Choose Sumeru</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/fontaine-package-option.png" alt="Fontaine Package" class="pkg-option-card-graphic" data-package="PKG-FONT-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-FONT-01">Choose Fontaine</button>
+                        <article class="pkg-option-card-img" data-package="fontaine">
+                            <img src="../assets/images/fontaine-package-option.png" alt="Fontaine Package" class="pkg-option-card-graphic" data-package="fontaine">
+                            <button type="button" class="btn-choose-pkg" data-package="fontaine">Choose Fontaine</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/natlan-package-option.png" alt="Natlan Package" class="pkg-option-card-graphic" data-package="PKG-NATL-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-NATL-01">Choose Natlan</button>
+                        <article class="pkg-option-card-img" data-package="natlan">
+                            <img src="../assets/images/natlan-package-option.png" alt="Natlan Package" class="pkg-option-card-graphic" data-package="natlan">
+                            <button type="button" class="btn-choose-pkg" data-package="natlan">Choose Natlan</button>
                         </article>
 
-                        <article class="pkg-option-card-img">
-                            <img src="../assets/images/snezhnaya-package-option.png" alt="Snezhnaya Package" class="pkg-option-card-graphic" data-package="PKG-SNEZ-01">
-                            <button type="button" class="btn-choose-pkg" data-package="PKG-SNEZ-01">Choose Snezhnaya</button>
+                        <article class="pkg-option-card-img" data-package="snezhnaya">
+                            <img src="../assets/images/snezhnaya-package-option.png" alt="Snezhnaya Package" class="pkg-option-card-graphic" data-package="snezhnaya">
+                            <button type="button" class="btn-choose-pkg" data-package="snezhnaya">Choose Snezhnaya</button>
                         </article>
                     </div>
 
@@ -219,7 +362,7 @@
                     <img src="../assets/images/mondstadt-package-option.png" alt="Selected Package" class="chosen-pkg-banner" id="chosenPkgImage">
 
                     <div class="chosen-pkg-eyebrow">YOUR SELECTED PACKAGE</div>
-                    <h3 class="chosen-pkg-name" id="chosenPkgName">Mondstadt — Breezes of Faith and Freedom</h3>
+                    <h3 class="chosen-pkg-name" id="chosenPkgName">Mondstadt</h3>
                     <div class="chosen-pkg-duration" id="chosenPkgDuration">3 Days / 2 Nights</div>
 
                     <div class="chosen-pkg-eyebrow">YOUR ITINERARY</div>
@@ -229,7 +372,7 @@
                         <li>Cathedral of Mondstadt</li>
                     </ul>
 
-                    <div class="chosen-pkg-unit-price" id="chosenPkgUnitPrice">Php 11,500 per person</div>
+                    <div class="chosen-pkg-unit-price" id="chosenPkgUnitPrice">Php 12,500 per person</div>
 
                     <p class="pkg-estimate-note">
                         Package price &times; number of travelers.<br>
@@ -241,58 +384,159 @@
         </div>
     </main>
 
-    <!-- FOOTER -->
-    <div class="client-footer-strip"></div>
-    <footer class="client-footer">
-        <div class="footer-brand-col">
-            <img src="../assets/images/travel-logo-blue.png" alt="Teyvat Travel Services">
-            <span class="footer-tagline">Seven Nations. One Extraordinary Journey.</span>
-        </div>
 
-        <div>
-            <div class="footer-col-title">EXPLORE</div>
-            <div class="footer-explore-links">
-                <a href="../mondstadt.php">Mondstadt</a>
-                <a href="../fontaine.php">Fontaine</a>
-                <a href="../liyue.php">Liyue</a>
-                <a href="../natlan.php">Natlan</a>
-                <a href="../inazuma.php">Inazuma</a>
-                <a href="../snezhnaya.php">Snezhnaya</a>
-                <a href="../sumeru.php">Sumeru</a>
-            </div>
-        </div>
+    <script>
+        /* ==================== TRAVELER NAME (STORAGE FALLBACK & AUTO-FILL) ==================== */
+        // Fall back to a traveler name stored by the sign up / login flow
+        // when PHP did not already supply one via query, POST, or session,
+        // and use it to auto-fill the (still editable) Full Name input.
+        (function () {
+            var nameSpot = document.querySelector('.traveler-name');
+            if (!nameSpot) {
+                return;
+            }
 
-        <div>
-            <div class="footer-col-title">CONTACT US</div>
-            <div class="footer-contact-list">
-                <div class="footer-contact-item">
-                    <span class="social-circle-btn">@</span>
-                    <span>teyvattravelservices@gmail.com</span>
-                </div>
-                <div class="footer-contact-item">
-                    <span class="social-circle-btn">#</span>
-                    <span>(+63) 91234567910</span>
-                </div>
-                <div class="footer-contact-item">
-                    <span class="social-circle-btn">^</span>
-                    <span>Liyue, Teyvat Travel Services</span>
-                </div>
-            </div>
-        </div>
+            var nameFromServer = nameSpot.getAttribute('data-name-from-server') === '1';
 
-        <div class="footer-social-col">
-            <div class="footer-col-title">CONNECT WITH US</div>
-            <span>Teyvat Travel Services</span>
-            <span>@teyvattravelservices</span>
-            <div class="footer-social-icons">
-                <a href="#" class="social-circle-btn" aria-label="Facebook">f</a>
-                <a href="#" class="social-circle-btn" aria-label="Instagram">ig</a>
-                <a href="#" class="social-circle-btn" aria-label="X">x</a>
-                <a href="#" class="social-circle-btn" aria-label="YouTube">yt</a>
-            </div>
-        </div>
-    </footer>
+            function storedValue(keys, skipAtSign) {
+                var stores = [];
+                try { stores.push(window.localStorage); } catch (e) {}
+                try { stores.push(window.sessionStorage); } catch (e) {}
 
-    <script src="../js/script.js?v=6"></script>
+                for (var s = 0; s < stores.length; s++) {
+                    for (var k = 0; k < keys.length; k++) {
+                        var value = stores[s].getItem(keys[k]);
+                        if (value && value.trim() !== '') {
+                            // Names never contain "@": skip email-like
+                            // stored values so Full Name is never filled
+                            // with an address (emails are read separately
+                            // via the email keys, without this filter).
+                            if (skipAtSign && value.indexOf('@') !== -1) {
+                                continue;
+                            }
+                            return value.trim();
+                        }
+                    }
+                }
+                return '';
+            }
+
+            function storedTravelerName() {
+                return storedValue(['travelerName', 'traveler_name', 'fullName', 'full_name', 'clientName', 'client_name', 'name', 'username'], true);
+            }
+
+            // ==================== AUTO-FILL CONTACT DETAILS ====================
+            // Fill any still-empty Email/Full Name/Phone inputs from the
+            // values saved at sign up / login, exactly like the name.
+            function autofillContactDetails() {
+                var emailInput = document.getElementById('emailAddress');
+                if (emailInput && emailInput.value.trim() === '') {
+                    var storedEmail = storedValue(['emailAddress', 'email_address', 'email']);
+                    if (storedEmail) {
+                        emailInput.value = storedEmail;
+                    }
+                }
+
+                var emailInput = document.getElementById('pkgEmail');
+                if (emailInput && emailInput.value.trim() === '') {
+                    var storedEmail = storedValue(['emailAddress', 'email_address', 'email']);
+                    if (storedEmail) {
+                        emailInput.value = storedEmail;
+                    }
+                }
+
+                var phoneInput = document.getElementById('phoneNumber');
+                if (phoneInput && phoneInput.value.trim() === '') {
+                    var storedPhone = storedValue(['phoneNumber', 'phone_number', 'phone']);
+                    if (storedPhone) {
+                        phoneInput.value = storedPhone;
+                    }
+                }
+
+                var phoneInput = document.getElementById('pkgPhone');
+                if (phoneInput && phoneInput.value.trim() === '') {
+                    var storedPhone = storedValue(['phoneNumber', 'phone_number', 'phone']);
+                    if (storedPhone) {
+                        phoneInput.value = storedPhone;
+                    }
+                }
+            }
+
+            // ==================== AUTHENTICATED VIEW WEBSITE STATE ====================
+            function markAuthenticated(name) {
+                try {
+                    window.localStorage.setItem('travelerName', name);
+                    window.localStorage.setItem('fullName', name);
+                    window.localStorage.setItem('isAuthenticated', 'true');
+                    window.sessionStorage.setItem('travelerName', name);
+                    window.sessionStorage.setItem('fullName', name);
+                    window.sessionStorage.setItem('isAuthenticated', 'true');
+                } catch (e) {}
+            }
+
+            if (nameFromServer) {
+                markAuthenticated(nameSpot.textContent.trim());
+                autofillContactDetails();
+
+                var pkgFullNameInput = document.getElementById('pkgFullName');
+                if (pkgFullNameInput && pkgFullNameInput.value.trim() === '') {
+                    pkgFullNameInput.value = nameSpot.textContent.trim();
+                }
+                return;
+            }
+
+            var storedName = storedTravelerName();
+            if (storedName) {
+                nameSpot.textContent = storedName;
+                markAuthenticated(storedName);
+
+                var fullNameInput = document.getElementById('fullName');
+                if (fullNameInput && fullNameInput.value.trim() === '') {
+                    fullNameInput.value = storedName;
+                }
+
+                var pkgFullNameInput = document.getElementById('pkgFullName');
+                if (pkgFullNameInput && pkgFullNameInput.value.trim() === '') {
+                    pkgFullNameInput.value = storedName;
+                }
+            }
+
+            autofillContactDetails();
+        })();
+
+        /* ==================== SIGN OUT ==================== */
+        // Clear any stored client/session state, then follow the link
+        // to ../home.html as normal.
+        (function () {
+            var signOutLink = document.getElementById('signOutLink');
+            if (!signOutLink) {
+                return;
+            }
+
+            signOutLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                var keys = [
+                    'travelerName', 'traveler_name', 'fullName', 'full_name',
+                    'clientName', 'client_name', 'name', 'username',
+                    'email', 'emailAddress', 'email_address',
+                    'phoneNumber', 'phone_number', 'phone',
+                    'isAuthenticated', 'is_authenticated', 'authenticated', 'isLoggedIn',
+                    'user', 'currentUser', 'client', 'authToken', 'token'
+                ];
+
+                [window.localStorage, window.sessionStorage].forEach(function (store) {
+                    try {
+                        keys.forEach(function (key) { store.removeItem(key); });
+                    } catch (e) {}
+                });
+
+                window.location.href = 'logout.php';
+            });
+        })();
+    </script>
+
+    <!-- Form validation, inquiry storage, and submission feedback:
+         reused from inquiry.html via the shared client script. -->
+    <script src="../js/script.js"></script>
 </body>
 </html>
