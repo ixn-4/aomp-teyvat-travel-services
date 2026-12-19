@@ -50,6 +50,14 @@ a {
     color: inherit;
 }
 
+/* Hide detail sections until a package is clicked */
+body:not(.package-selected) #overview,
+body:not(.package-selected) #itinerary,
+body:not(.package-selected) #packages,
+body:not(.package-selected) #guide {
+    display: none !important;
+}
+
 /* -------------------- HERO SECTION -------------------- */
 .hero-container {
     margin-top: 0px;
@@ -199,8 +207,77 @@ a {
 /* -------------------- 1. PACKAGE SELECTION CARDS -------------------- */
 .package-selection-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* -- PACKAGE CAROUSEL (Revision 2) */
+.package-carousel-shell {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.package-carousel-shell > .package-selection-grid {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.package-carousel-btn {
+    display: none;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(23, 100, 160, 0.25);
+    background-color: var(--white);
+    color: #102a43;
+    font-size: 28px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.package-carousel-btn:hover:not(:disabled) {
+    background-color: var(--brand-blue);
+    color: var(--white);
+    transform: scale(1.05);
+}
+
+.package-carousel-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.package-carousel-shell.carousel-active .package-carousel-btn {
+    display: inline-flex;
+}
+
+.package-selection-grid.is-carousel {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px 2px;
+}
+
+.package-carousel-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 24px;
+    will-change: transform;
+}
+
+.package-carousel-track .selection-card {
+    flex: 0 0 calc((100% - 48px) / 3);
+    max-width: calc((100% - 48px) / 3);
 }
 
 .selection-card {
@@ -601,12 +678,25 @@ display: block;
 /* -------------------- RESPONSIVE -------------------- */
 @media (max-width: 1024px) {
     .package-selection-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .package-carousel-track .selection-card {
+        flex: 0 0 calc((100% - 24px) / 2);
+        max-width: calc((100% - 24px) / 2);
     }
 }
 
 @media (max-width: 820px) {
-    .package-selection-grid,
+    .package-selection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .package-carousel-track .selection-card {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
     .overview-card,
     .itinerary-slide,
     .package-details-grid,
@@ -631,6 +721,16 @@ display: block;
 @media (max-width: 560px) {
     .package-selection-grid {
         grid-template-columns: 1fr;
+    }
+
+    .package-carousel-shell {
+        gap: 8px;
+    }
+
+    .package-carousel-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 22px;
     }
 
     .selection-footer {

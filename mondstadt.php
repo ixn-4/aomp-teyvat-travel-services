@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/homestyle.css?v=5" />
-    <link rel="stylesheet" href="css/nation.css?v=5" />
+    <link rel="stylesheet" href="css/nation.css?v=12" />
 </head>
 <body data-nation="mondstadt">
 
@@ -85,7 +85,7 @@
             <div class="package-selection-grid">
 
                 <!-- PKG-MOND-01 -->
-                <article class="selection-card active" data-package="PKG-MOND-01">
+                <article class="selection-card" data-package="PKG-MOND-01">
                     <div class="selection-card-img">
                         <img src="assets/images/Cider_Lake.png" alt="Breezes of Faith and Freedom - Cider Lake">
                     </div>
@@ -146,6 +146,27 @@
                         </div>
                     </div>
                 </article>
+
+                                <!-- TEMP TEST CARD — REMOVE AFTER TESTING
+                <article class="selection-card" data-package="PKG-MOND-04">
+                    <div class="selection-card-img">
+                        <img src="assets/images/Dragonspine.png" alt="Temp Test Card">
+                    </div>
+                    <div class="selection-card-body">
+                        <span class="selection-duration">7 Days / 6 Nights</span>
+                        <h3 class="selection-title">Mondstadt</h3>
+                        <p class="selection-pkg-name">Temporary Test Package</p>
+                        <ul class="selection-stops">
+                            <li>Test Stop A</li>
+                            <li>Test Stop B</li>
+                            <li>Test Stop C</li>
+                        </ul>
+                        <div class="selection-footer">
+                            <span class="selection-price">Php 99,999</span>
+                            <a href="?package=PKG-MOND-04" class="btn-gold selection-btn" data-package="PKG-MOND-04">VIEW PACKAGE</a>
+                        </div>
+                    </div>
+                </article> -->
 
             </div>
         </div>
@@ -388,6 +409,6 @@
     </footer>
 
     <script src="js/homescript.js?v=5" defer></script>
-    <script src="js/nation.js?v=5" defer></script>
+    <script src="js/nation.js?v=12" defer></script>
 </body>
 </html>
