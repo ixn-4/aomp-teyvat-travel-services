@@ -1,6 +1,183 @@
 <?php
+declare(strict_types=1);
 session_start();
-$admin_name = $_SESSION['user_name'] ?? 'Travel team';
+require_once __DIR__ . '/../config/db.php';
+
+if (empty($_SESSION['admin_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$admin_name = $_SESSION['display_name'] ?? 'Travel team';
+
+function formatCode(string $prefix, int $id): string
+{
+    return sprintf('%s%03d', $prefix, $id);
+}
+
+function formatDateRange(string $startDate, int $numDays): string
+{
+    $start = new DateTimeImmutable($startDate);
+    $days  = max(1, $numDays);
+    $end   = $start->modify('+' . ($days - 1) . ' days');
+
+    if ($start->format('Y-m-d') === $end->format('Y-m-d')) {
+        return $start->format('M j, Y');
+    }
+    if ($start->format('Y-m') === $end->format('Y-m')) {
+        return $start->format('M j') . '–' . $end->format('j, Y');
+    }
+    if ($start->format('Y') === $end->format('Y')) {
+        return $start->format('M j') . '–' . $end->format('M j, Y');
+    }
+    return $start->format('M j, Y') . '–' . $end->format('M j, Y');
+}
+
+function formatPhp(float|string $amount): string
+{
+    $value    = (float) $amount;
+    $decimals = ((int) round($value * 100) % 100 === 0) ? 0 : 2;
+    return 'Php ' . number_format($value, $decimals);
+}
+
+$generalPendingCount = 0;
+$packagePendingCount = 0;
+$paymentPendingCount = 0;
+$nextGeneral         = null;
+$nextPackage         = null;
+$nextBooking         = null;
+$pinnedPackage       = null;
+$defaultYear   = (int) date('Y');
+$chartPackages = [];
+$chartSeries   = []; //Values gonna be [year => ['all' => [12 counts], package_id => [12 counts]]]
+$totalRevenue           = 0.0;
+$receivedPaymentCount   = 0;
+$confirmingPaymentCount = 0;
+
+try {
+    $generalPendingCount = (int) $pdo
+        ->query("SELECT COUNT(*) FROM General_Inquiries WHERE status = 'Pending'")
+        ->fetchColumn();
+
+    $stmt = $pdo->query("
+        SELECT gi.general_inquiry_id, c.full_name
+        FROM General_Inquiries gi
+        JOIN Clients c ON c.client_id = gi.client_id
+        WHERE gi.status = 'Pending'
+        ORDER BY gi.created_at ASC, gi.general_inquiry_id ASC
+        LIMIT 1
+    ");
+    $nextGeneral = $stmt->fetch() ?: null;
+
+    $packagePendingCount = (int) $pdo
+        ->query("SELECT COUNT(*) FROM Package_Inquiries WHERE status = 'Pending'")
+        ->fetchColumn();
+
+    $stmt = $pdo->query("
+        SELECT pi.package_inquiry_id, p.package_title
+        FROM Package_Inquiries pi
+        JOIN Packages p ON p.package_id = pi.package_id
+        WHERE pi.status = 'Pending'
+        ORDER BY pi.created_at ASC, pi.package_inquiry_id ASC
+        LIMIT 1
+    ");
+    $nextPackage = $stmt->fetch() ?: null;
+
+    $paymentPendingCount = (int) $pdo
+        ->query("SELECT COUNT(*) FROM Bookings WHERE booking_status = 'Pending Payment'")
+        ->fetchColumn();
+
+    $stmt = $pdo->query("
+        SELECT
+            b.booking_id,
+            b.remaining_balance,
+            b.booking_status,
+            p.package_title,
+            p.num_days,
+            ps.start_date
+        FROM Bookings b
+        JOIN Package_Inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
+        JOIN Packages p ON p.package_id = pi.package_id
+        JOIN Package_Schedules ps ON ps.schedule_id = pi.schedule_id
+        WHERE b.booking_status = 'Pending Payment'
+        ORDER BY ps.start_date ASC, b.booking_id ASC
+        LIMIT 1
+    ");
+    $nextBooking = $stmt->fetch() ?: null;
+
+    $stmt = $pdo->query("
+        SELECT package_title, price, num_days, num_nights, is_featured, status
+        FROM Packages
+        ORDER BY
+            (status = 'active') DESC,
+            is_featured DESC,
+            created_at DESC,
+            package_id DESC
+        LIMIT 1
+    ");
+    $pinnedPackage = $stmt->fetch() ?: null;
+
+    $chartPackages = $pdo->query("
+        SELECT package_id, package_title, status
+        FROM Packages
+        ORDER BY (status = 'active') DESC, package_title ASC
+    ")->fetchAll();
+
+    $rows = $pdo->query("
+        SELECT
+            pi.package_id,
+            YEAR(ps.start_date)  AS travel_year,
+            MONTH(ps.start_date) AS travel_month,
+            COUNT(b.booking_id)  AS booking_count
+        FROM Bookings b
+        JOIN Package_Inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
+        JOIN Package_Schedules ps ON ps.schedule_id = pi.schedule_id
+        WHERE b.booking_status <> 'Cancelled'
+        GROUP BY pi.package_id, YEAR(ps.start_date), MONTH(ps.start_date)
+        ORDER BY travel_year DESC, pi.package_id ASC, travel_month ASC
+    ")->fetchAll();
+
+    foreach ($rows as $row) {
+        $yrKey  = (string) $row['travel_year'];
+        $pkgKey = (string) $row['package_id'];
+        $idx    = (int) $row['travel_month'] - 1; // MySQL months 1–12 -> array index 0–11
+        $count  = (int) $row['booking_count'];
+
+        if (!isset($chartSeries[$yrKey])) {
+            $chartSeries[$yrKey] = ['all' => array_fill(0, 12, 0)];
+        }
+        if (!isset($chartSeries[$yrKey][$pkgKey])) {
+            $chartSeries[$yrKey][$pkgKey] = array_fill(0, 12, 0);
+        }
+
+        $chartSeries[$yrKey][$pkgKey][$idx] += $count;
+        $chartSeries[$yrKey]['all'][$idx]   += $count;
+    }
+
+    $revRow = $pdo->query("
+        SELECT
+            COALESCE(SUM(CASE WHEN payment_status = 'Received'   THEN amount_paid ELSE 0 END), 0) AS total_revenue,
+            COALESCE(SUM(CASE WHEN payment_status = 'Received'   THEN 1 ELSE 0 END), 0)           AS received_count,
+            COALESCE(SUM(CASE WHEN payment_status = 'Confirming' THEN 1 ELSE 0 END), 0)           AS confirming_count
+        FROM Payments
+    ")->fetch();
+
+    if ($revRow) {
+        $totalRevenue           = (float) $revRow['total_revenue'];
+        $receivedPaymentCount   = (int) $revRow['received_count'];
+        $confirmingPaymentCount = (int) $revRow['confirming_count'];
+    }
+
+} catch (PDOException $e) {
+    error_log('Overview KPI query failed: ' . $e->getMessage());
+}
+
+$yearSet = [$defaultYear => true];
+foreach (array_keys($chartSeries) as $yr) {
+    $yearSet[(int) $yr] = true;
+}
+$chartYears = array_keys($yearSet);
+rsort($chartYears, SORT_NUMERIC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -68,7 +245,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             <div class="kpi-card kpi-card-blue">
                 <span class="kpi-eyebrow">GENERAL INQUIRIES</span>
                 <div class="kpi-metric-row">
-                    <span class="kpi-number" id="kpiGeneralPending">2</span>
+                    <span class="kpi-number" id="kpiGeneralPending"><?= $generalPendingCount ?></span>
                     <span class="kpi-label">Pending replies</span>
                 </div>
             </div>
@@ -76,7 +253,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             <div class="kpi-card kpi-card-blue">
                 <span class="kpi-eyebrow">PACKAGE INQUIRIES</span>
                 <div class="kpi-metric-row">
-                    <span class="kpi-number" id="kpiPackagePending">2</span>
+                    <span class="kpi-number" id="kpiPackagePending"><?= $packagePendingCount ?></span>
                     <span class="kpi-label">Pending reviews</span>
                 </div>
             </div>
@@ -84,7 +261,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             <div class="kpi-card kpi-card-gold">
                 <span class="kpi-eyebrow">BOOKING PAYMENTS</span>
                 <div class="kpi-metric-row">
-                    <span class="kpi-number" id="kpiPaymentPending">1</span>
+                    <span class="kpi-number" id="kpiPaymentPending"><?= $paymentPendingCount ?></span>
                     <span class="kpi-label">Pending payment</span>
                 </div>
             </div>
@@ -102,17 +279,33 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                         <div class="overview-list-row">
                             <div>
                                 <strong class="overview-item-heading">General inquiries</strong>
-                                <span class="overview-item-sub" id="ovGenPreview">INQ001 · Rimuru Tempest</span>
+                                <span class="overview-item-sub" id="ovGenPreview">
+                                    <?php if ($nextGeneral): ?>
+                                        <?= htmlspecialchars(formatCode('INQ', (int) $nextGeneral['general_inquiry_id']) . ' · ' . $nextGeneral['full_name'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?php else: ?>
+                                        No pending inquiries
+                                    <?php endif; ?>
+                                </span>
                             </div>
-                            <span class="status-badge status-pending">Pending</span>
+                            <?php if ($nextGeneral): ?>
+                                <span class="status-badge status-pending">Pending</span>
+                            <?php endif; ?>
                         </div>
 
                         <div class="overview-list-row">
                             <div>
                                 <strong class="overview-item-heading">Package inquiries</strong>
-                                <span class="overview-item-sub" id="ovPkgPreview">INQ003 · Mondstadt</span>
+                                <span class="overview-item-sub" id="ovPkgPreview">
+                                    <?php if ($nextPackage): ?>
+                                        <?= htmlspecialchars(formatCode('INQ', (int) $nextPackage['package_inquiry_id']) . ' · ' . $nextPackage['package_title'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?php else: ?>
+                                        No pending inquiries
+                                    <?php endif; ?>
+                                </span>
                             </div>
-                            <span class="status-badge status-pending">Pending</span>
+                            <?php if ($nextPackage): ?>
+                                <span class="status-badge status-pending">Pending</span>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -131,15 +324,35 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                     <div class="overview-item-list">
                         <div class="overview-list-row">
                             <div>
-                                <strong class="overview-item-heading" id="ovBookingPkg">Mondstadt</strong>
-                                <span class="overview-item-sub" id="ovBookingMeta">BKN001 · Dec 4–6, 2026</span>
+                                <strong class="overview-item-heading" id="ovBookingPkg">
+                                    <?= $nextBooking ? htmlspecialchars($nextBooking['package_title'], ENT_QUOTES, 'UTF-8') : 'No pending payments' ?>
+                                </strong>
+                                <span class="overview-item-sub" id="ovBookingMeta">
+                                    <?php if ($nextBooking): ?>
+                                        <?= htmlspecialchars(
+                                            formatCode('BKN', (int) $nextBooking['booking_id'])
+                                            . ' · '
+                                            . formatDateRange($nextBooking['start_date'], (int) $nextBooking['num_days']),
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    <?php else: ?>
+                                        All current bookings are settled
+                                    <?php endif; ?>
+                                </span>
                             </div>
-                            <span class="status-badge status-pending" id="ovBookingStatus">Pending Payment</span>
+                            <?php if ($nextBooking): ?>
+                                <span class="status-badge status-pending" id="ovBookingStatus">
+                                    <?= htmlspecialchars($nextBooking['booking_status'], ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            <?php endif; ?>
                         </div>
 
                         <div class="overview-balance-row">
                             <span>Outstanding balance</span>
-                            <strong id="ovBookingBalance">Php 20,000</strong>
+                            <strong id="ovBookingBalance">
+                                <?= $nextBooking ? htmlspecialchars(formatPhp($nextBooking['remaining_balance']), ENT_QUOTES, 'UTF-8') : 'Php 0' ?>
+                            </strong>
                         </div>
                     </div>
                 </div>
@@ -157,12 +370,41 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                     <p class="overview-card-desc">Update pricing, itineraries, and inclusions for your travel offers.</p>
 
                     <div class="pinned-package-callout">
-                        <span class="kpi-eyebrow">PINNED PACKAGE</span>
+                        <span class="kpi-eyebrow">
+                            <?= ($pinnedPackage && (int) $pinnedPackage['is_featured'] === 1) ? 'PINNED PACKAGE' : 'LATEST PACKAGE' ?>
+                        </span>
                         <div class="pinned-callout-row">
-                            <strong class="pinned-pkg-name" id="ovPinnedName">Inazuma</strong>
-                            <span class="status-badge status-confirmed" id="ovPinnedStatus">Active</span>
+                            <strong class="pinned-pkg-name" id="ovPinnedName">
+                                <?= $pinnedPackage ? htmlspecialchars($pinnedPackage['package_title'], ENT_QUOTES, 'UTF-8') : 'No packages yet' ?>
+                            </strong>
+                            <?php if ($pinnedPackage): ?>
+                                <?php
+                                    $isActive   = ($pinnedPackage['status'] === 'active');
+                                    $badgeClass = $isActive ? 'status-confirmed' : 'status-pending';
+                                ?>
+                                <span class="status-badge <?= $badgeClass ?>" id="ovPinnedStatus">
+                                    <?= $isActive ? 'Active' : 'Archived' ?>
+                                </span>
+                            <?php endif; ?>
                         </div>
-                        <span class="pinned-pkg-meta" id="ovPinnedMeta">4 Days / 3 Nights · Php 18,000 per person</span>
+                        <span class="pinned-pkg-meta" id="ovPinnedMeta">
+                            <?php if ($pinnedPackage): ?>
+                                <?php
+                                    $days     = (int) $pinnedPackage['num_days'];
+                                    $nights   = (int) $pinnedPackage['num_nights'];
+                                    $duration = sprintf(
+                                        '%d %s / %d %s',
+                                        $days,
+                                        $days === 1 ? 'Day' : 'Days',
+                                        $nights,
+                                        $nights === 1 ? 'Night' : 'Nights'
+                                    );
+                                ?>
+                                <?= htmlspecialchars($duration . ' · ' . formatPhp($pinnedPackage['price']) . ' per person', ENT_QUOTES, 'UTF-8') ?>
+                            <?php else: ?>
+                                Add a tour package in Package Management
+                            <?php endif; ?>
+                        </span>
                     </div>
                 </div>
 
@@ -181,22 +423,33 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
 
                     <div class="chart-filters">
                         <select id="chartPkgSelect" class="chart-pill-select" aria-label="Filter package">
-                            <option value="Mondstadt" selected>Mondstadt</option>
+                            <option value="all" selected>All Packages</option>
+                            <?php foreach ($chartPackages as $pkg): ?>
+                                <?php
+                                    $pkgLabel = $pkg['package_title'] . ($pkg['status'] === 'archived' ? ' (Archived)' : '');
+                                ?>
+                                <option value="<?= (int) $pkg['package_id'] ?>">
+                                    <?= htmlspecialchars($pkgLabel, ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
 
                         <select id="chartYearSelect" class="chart-pill-select" aria-label="Filter year">
-                            <option value="2026" selected>Year 2026</option>
-                            <option value="2025">Year 2025</option>
+                            <?php foreach ($chartYears as $yr): ?>
+                                <option value="<?= $yr ?>" <?= $yr === $defaultYear ? 'selected' : '' ?>>
+                                    Year <?= $yr ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
 
                 <div class="booking-chart-box">
-                    <div class="chart-y-axis">
-                        <span>120</span>
-                        <span>90</span>
-                        <span>60</span>
-                        <span>30</span>
+                    <div class="chart-y-axis" id="chartYAxis">
+                        <span>4</span>
+                        <span>3</span>
+                        <span>2</span>
+                        <span>1</span>
                         <span>0</span>
                     </div>
 
@@ -204,27 +457,15 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                         <div class="chart-grid-lines">
                             <span></span><span></span><span></span><span></span><span></span>
                         </div>
-
-                        <div class="chart-bar-col">
-                            <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 25%;"></div></div>
-                            <span class="chart-x-label">January</span>
-                        </div>
-                        <div class="chart-bar-col">
-                            <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 62%;"></div></div>
-                            <span class="chart-x-label">February</span>
-                        </div>
-                        <div class="chart-bar-col">
-                            <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 62%;"></div></div>
-                            <span class="chart-x-label">March</span>
-                        </div>
-                        <div class="chart-bar-col">
-                            <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 62%;"></div></div>
-                            <span class="chart-x-label">April</span>
-                        </div>
-                        <div class="chart-bar-col">
-                            <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 92%;"></div></div>
-                            <span class="chart-x-label">May</span>
-                        </div>
+                        <?php
+                            $shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                            foreach ($shortMonths as $mLabel):
+                        ?>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-track"><div class="chart-bar-fill" style="height: 0%;"></div></div>
+                                <span class="chart-x-label"><?= $mLabel ?></span>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
             </article>
@@ -235,8 +476,31 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
 
                 <div class="revenue-summary-callout">
                     <span class="kpi-eyebrow">TOTAL AGENCY REVENUE</span>
-                    <div class="revenue-amount-display" id="ovTotalRevenue">Php —</div>
-                    <p class="revenue-subtext" id="ovRevenueNote">Revenue total not provided.</p>
+                    <div class="revenue-amount-display" id="ovTotalRevenue">
+                        <?= htmlspecialchars(formatPhp($totalRevenue), ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                    <p class="revenue-subtext" id="ovRevenueNote">
+                        <?php
+                            if ($receivedPaymentCount === 0) {
+                                $revNote = 'No verified payments recorded yet.';
+                            } else {
+                                $revNote = sprintf(
+                                    'From %d verified %s received.',
+                                    $receivedPaymentCount,
+                                    $receivedPaymentCount === 1 ? 'payment' : 'payments'
+                                );
+                            }
+
+                            if ($confirmingPaymentCount > 0) {
+                                $revNote .= sprintf(
+                                    ' %d awaiting verification.',
+                                    $confirmingPaymentCount
+                                );
+                            }
+
+                            echo htmlspecialchars($revNote, ENT_QUOTES, 'UTF-8');
+                        ?>
+                    </p>
                 </div>
             </article>
         </section>
@@ -258,132 +522,51 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         inquiryNavBtn.setAttribute('aria-expanded', 'false');
     });
 
-    const defaultChartDatasets = {
-        'Mondstadt_2026': [25, 62, 62, 62, 92],
-        'Inazuma_2026': [40, 55, 78, 70, 88],
-        'Liyue_2026': [30, 48, 60, 82, 74],
-        'Sumeru_2026': [35, 52, 68, 75, 84],
-        'Fontaine_2026': [45, 60, 72, 80, 95],
-        'Natlan_2026': [28, 44, 58, 66, 79],
-        'Snezhnaya_2026': [20, 38, 50, 64, 72],
-        'Mondstadt_2025': [20, 45, 50, 58, 70],
-        'Inazuma_2025': [35, 50, 64, 68, 80],
-        'Liyue_2025': [22, 40, 52, 61, 69]
-    };
+    const chartSeries = <?= json_encode(
+        (object) $chartSeries,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    ) ?: '{}' ?>;
 
-    function populateChartPackages() {
-        const pkgSelect = document.getElementById('chartPkgSelect');
-        const yearSelect = document.getElementById('chartYearSelect');
-        const packageNames = new Set(['Mondstadt', 'Inazuma', 'Liyue']);
-        const years = new Set(['2026', '2025']);
+    const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
 
-        try {
-            const packages = JSON.parse(localStorage.getItem('managedPackages'));
-            if (Array.isArray(packages)) {
-                packages.forEach(p => {
-                    if (p && p.name) packageNames.add(p.name.trim());
-                });
-            }
-
-            const bookings = JSON.parse(localStorage.getItem('managedBookings')) || JSON.parse(localStorage.getItem('bookings'));
-            if (Array.isArray(bookings)) {
-                bookings.forEach(b => {
-                    const name = b.packageName || b.package;
-                    if (name) packageNames.add(name.trim());
-                    if (b.travelYear) years.add(String(b.travelYear));
-                });
-            }
-        } catch (e) {}
-
-        const currentPkg = pkgSelect.value || 'Mondstadt';
-        pkgSelect.innerHTML = '';
-        packageNames.forEach(name => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            if (name === currentPkg) opt.selected = true;
-            pkgSelect.appendChild(opt);
-        });
-
-        const currentYr = yearSelect.value || '2026';
-        yearSelect.innerHTML = '';
-        Array.from(years).sort((a, b) => Number(b) - Number(a)).forEach(yr => {
-            const opt = document.createElement('option');
-            opt.value = yr;
-            opt.textContent = `Year ${yr}`;
-            if (yr === currentYr) opt.selected = true;
-            yearSelect.appendChild(opt);
-        });
-    }
-
-    function getDynamicChartValues(pkg, yr) {
-        if (defaultChartDatasets[`${pkg}_${yr}`]) {
-            return defaultChartDatasets[`${pkg}_${yr}`];
-        }
-        const seed = pkg.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + Number(yr);
-        return [0, 1, 2, 3, 4].map(i => 25 + ((seed * (i + 3)) % 65));
+    function getNiceAxisMax(maxVal) {
+        if (maxVal <= 4) return 4;
+        const rawStep = maxVal / 4;
+        if (rawStep <= 10) return Math.ceil(rawStep) * 4;
+        return Math.ceil(rawStep / 5) * 5 * 4;
     }
 
     function updateBookingChart() {
-        const pkg = document.getElementById('chartPkgSelect').value;
-        const yr = document.getElementById('chartYearSelect').value;
-        const values = getDynamicChartValues(pkg, yr);
-        const fills = document.querySelectorAll('#chartBarsArea .chart-bar-fill');
-        fills.forEach((bar, i) => {
-            bar.style.height = (values[i] ?? 25) + '%';
+        const pkgKey = document.getElementById('chartPkgSelect').value;
+        const yrKey  = document.getElementById('chartYearSelect').value;
+        const counts = chartSeries[yrKey]?.[pkgKey] ?? Array(12).fill(0);
+
+        const axisMax = getNiceAxisMax(Math.max(...counts));
+        const step    = axisMax / 4;
+
+        const yLabels = document.querySelectorAll('#chartYAxis span');
+        yLabels.forEach((span, i) => {
+            span.textContent = String(axisMax - (step * i));
+        });
+
+        const cols = document.querySelectorAll('#chartBarsArea .chart-bar-col');
+        cols.forEach((col, i) => {
+            const count = Number(counts[i] ?? 0);
+            const pct   = (count / axisMax) * 100;
+            const fill  = col.querySelector('.chart-bar-fill');
+
+            fill.style.height = `${pct}%`;
+            col.title = `${monthNames[i]} ${yrKey}: ${count} ${count === 1 ? 'booking' : 'bookings'}`;
         });
     }
 
     document.getElementById('chartPkgSelect').addEventListener('change', updateBookingChart);
     document.getElementById('chartYearSelect').addEventListener('change', updateBookingChart);
 
-    document.addEventListener('DOMContentLoaded', () => {
-        populateChartPackages();
-        updateBookingChart();
-
-        try {
-            const genList = JSON.parse(localStorage.getItem('generalInquiries'));
-            if (Array.isArray(genList) && genList.length > 0) {
-                const pendingGen = genList.filter(i => (i.status || 'pending').toLowerCase() === 'pending');
-                document.getElementById('kpiGeneralPending').textContent = pendingGen.length;
-                if (pendingGen[0]) {
-                    const code = pendingGen[0].inquiryCode || pendingGen[0].code || 'INQ001';
-                    const sender = pendingGen[0].name || pendingGen[0].customerName || 'Rimuru Tempest';
-                    document.getElementById('ovGenPreview').textContent = `${code} · ${sender}`;
-                }
-            }
-
-            const pkgInqList = JSON.parse(localStorage.getItem('packageInquiries'));
-            if (Array.isArray(pkgInqList) && pkgInqList.length > 0) {
-                const pendingPkg = pkgInqList.filter(i => (i.status || 'pending').toLowerCase() === 'pending');
-                document.getElementById('kpiPackagePending').textContent = pendingPkg.length;
-                if (pendingPkg[0]) {
-                    const code = pendingPkg[0].inquiryCode || pendingPkg[0].code || 'INQ003';
-                    const pkgLabel = pendingPkg[0].packageName || pendingPkg[0].package || pendingPkg[0].destination || 'Mondstadt';
-                    document.getElementById('ovPkgPreview').textContent = `${code} · ${pkgLabel}`;
-                }
-            }
-
-            const bookings = JSON.parse(localStorage.getItem('managedBookings')) || JSON.parse(localStorage.getItem('bookings'));
-            if (Array.isArray(bookings) && bookings.length > 0) {
-                const pendingPay = bookings.filter(b => (b.status || '').toLowerCase() === 'pending payment');
-                document.getElementById('kpiPaymentPending').textContent = pendingPay.length;
-                if (pendingPay[0]) {
-                    document.getElementById('ovBookingPkg').textContent = pendingPay[0].packageName || pendingPay[0].package || 'Mondstadt';
-                    document.getElementById('ovBookingMeta').textContent = `${pendingPay[0].bookingCode || 'BKN001'} · ${pendingPay[0].travelDatesRange || 'Dec 4–6'}, ${pendingPay[0].travelYear || '2026'}`;
-                    document.getElementById('ovBookingBalance').textContent = pendingPay[0].balance || 'Php 20,000';
-                }
-            }
-
-            const packages = JSON.parse(localStorage.getItem('managedPackages'));
-            if (Array.isArray(packages) && packages.length > 0) {
-                const pinned = packages.find(p => p.isPinned) || packages[0];
-                document.getElementById('ovPinnedName').textContent = pinned.name || 'Inazuma';
-                document.getElementById('ovPinnedStatus').textContent = pinned.isActive === false ? 'Inactive' : 'Active';
-                document.getElementById('ovPinnedMeta').textContent = `${pinned.duration || '4 Days / 3 Nights'} · ${pinned.price || 'Php 18,000'} per person`;
-            }
-        } catch (err) {}
-    });
+    document.addEventListener('DOMContentLoaded', updateBookingChart);
     </script>
 
 </body>

@@ -1,18 +1,101 @@
 <?php
+declare(strict_types=1);
 session_start();
 
+require_once __DIR__ . '/../config/db.php';
+
+function addAdmin(PDO $pdo, string $username, string $password): array
+{
+    $display_name = $username;
+    $username = strtolower(trim($username));
+
+    if ($username === '' || trim($password) === '') {
+        return ['ok' => false, 'message' => 'Username and password are required.'];
+    }
+
+    if (mb_strlen($username, 'UTF-8') > 50) {
+        return ['ok' => false, 'message' => 'Username must be 50 characters or fewer.'];
+    }
+
+    if (strlen($password) < 8) {
+        return ['ok' => false, 'message' => 'Password must be at least 8 characters.'];
+    }
+
+    if (strlen($password) > 72) {
+        return ['ok' => false, 'message' => 'Password must be 72 bytes or fewer for bcrypt.'];
+    }
+
+    $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO Admins (username, password_hash, display_name) VALUES (:username, :password_hash, :display_name)'
+        );
+        $stmt->execute([
+            ':username'      => $username,
+            ':password_hash' => $passwordHash,
+            ':display_name' => $display_name,
+        ]);
+
+        return [
+            'ok'       => true,
+            'message'  => "Admin account '{$username}' created.",
+            'admin_id' => (int) $pdo->lastInsertId(),
+        ];
+    } catch (PDOException $e) {
+        if (isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
+            return ['ok' => false, 'message' => 'That username already exists.'];
+        }
+
+        error_log('Add admin failed: ' . $e->getMessage());
+        return ['ok' => false, 'message' => 'Could not create admin account.'];
+    }
+}
+
 $error = '';
+$success = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
-    $password = trim($_POST['password'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    if ($username === '' || $password === '') {
-        $error = 'Please enter both username/email and password.';
-    } else {
-        // Temporary login flow (replace with database verification when ready)
-        $_SESSION['user_name'] = $username;
-        header('Location: overview.php');
-        exit;
+    if ($username === '' || trim($password) === '') {
+        $error = 'Please enter both username and password.';
+    } else {   
+        // $result = addAdmin($pdo, $username, $password);
+        // if ($result['ok']) {
+        //      $success = $result['message'];
+        // } else {
+        //    $error = $result['message'];
+        // }
+         
+
+        if ($success === '' && $error === '') {
+            try {
+                $stmt = $pdo->prepare(
+                    'SELECT admin_id, username, password_hash, display_name
+                     FROM Admins
+                     WHERE username = :username
+                     LIMIT 1'
+                );
+                $stmt->execute([':username' => strtolower($username)]);
+                $admin = $stmt->fetch();
+
+                if ($admin && password_verify($password, $admin['password_hash'])) {
+                    session_regenerate_id(true);
+                    $_SESSION['admin_id'] = (int) $admin['admin_id'];
+                    $_SESSION['display_name'] = $admin['display_name'];
+
+                    header('Location: overview.php');
+                    exit;
+                }
+
+                $error = 'Invalid username or password.';
+            } catch (PDOException $e) {
+                error_log('Admin login failed: ' . $e->getMessage());
+                $error = 'Login is temporarily unavailable. Please try again.';
+            }
+        }
     }
 }
 ?>
