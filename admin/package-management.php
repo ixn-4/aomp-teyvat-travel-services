@@ -1,6 +1,89 @@
 <?php
+declare(strict_types=1);
 session_start();
-$admin_name = $_SESSION['user_name'] ?? 'Travel team';
+
+if (empty($_SESSION['admin_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$admin_name = $_SESSION['display_name'] ?? 'Travel team';
+require_once __DIR__ . '/../config/db.php';
+$flash = null;
+if (isset($_SESSION['pkg_flash']) && is_array($_SESSION['pkg_flash'])) {
+    $flash = $_SESSION['pkg_flash'];
+    unset($_SESSION['pkg_flash']);
+}
+
+function formatPhp(float|string $amount): string
+{
+    $value    = (float) $amount;
+    $decimals = ((int) round($value * 100) % 100 === 0) ? 0 : 2;
+    return 'Php ' . number_format($value, $decimals);
+}
+
+function formatDuration(int $days, int $nights): string
+{
+    return sprintf(
+        '%d %s / %d %s',
+        $days,
+        $days === 1 ? 'Day' : 'Days',
+        $nights,
+        $nights === 1 ? 'Night' : 'Nights'
+    );
+}
+
+function resolveImagePath(?string $path): string
+{
+    $trimmed = trim((string) $path);
+    return $trimmed !== '' ? $trimmed : '../assets/images/travel-logo-blue.png';
+}
+
+$packages        = [];
+$highlightsByPkg = [];
+$loadError       = '';
+
+try {
+    $packages = $pdo->query("
+        SELECT
+            p.package_id,
+            p.package_title,
+            p.price,
+            p.num_days,
+            p.num_nights,
+            p.image_path,
+            p.is_featured,
+            p.status,
+            d.nation_name,
+            d.nation_title
+        FROM Packages p
+        JOIN Destinations d ON d.destination_id = p.destination_id
+        ORDER BY
+            (p.status = 'active') DESC,
+            p.is_featured DESC,
+            p.created_at DESC,
+            p.package_id DESC
+    ")->fetchAll();
+
+    $itinRows = $pdo->query("
+        SELECT package_id, location_title
+        FROM Itineraries
+        ORDER BY package_id ASC, itinerary_id ASC
+    ")->fetchAll();
+
+    foreach ($itinRows as $row) {
+        $pkgId = (int) $row['package_id'];
+        if (!isset($highlightsByPkg[$pkgId])) {
+            $highlightsByPkg[$pkgId] = [];
+        }
+        if (count($highlightsByPkg[$pkgId]) < 3) {
+            $highlightsByPkg[$pkgId][] = $row['location_title'];
+        }
+    }
+} catch (PDOException $e) {
+    error_log('Package list query failed: ' . $e->getMessage());
+    $loadError = 'Could not load packages right now. Please try again.';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -91,6 +174,28 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         .pkg-mgmt-page input[type="number"] {
             -moz-appearance: textfield;
         }
+        .pkg-mgmt-page .pkg-alert {
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .pkg-mgmt-page .pkg-alert-success {
+            background: #E6F7EE;
+            border: 1px solid #B7E4CC;
+            color: #16653E;
+        }
+        .pkg-mgmt-page .pkg-alert-error {
+            background: #FDECEA;
+            border: 1px solid #F4C7C3;
+            color: #7A2323;
+        }
+        .pkg-mgmt-page .empty-packages-msg {
+            color: #3E5A78;
+            font-size: 0.9rem;
+            margin: 8px 0;
+        }
     </style>
 </head>
 <body class="pkg-mgmt-page">
@@ -137,6 +242,13 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             <p class="admin-page-subtitle">Create, edit, and organize packages, pricing tiers, and inclusions.</p>
         </div>
 
+        <?php if ($flash): ?>
+            <?php $flashClass = ($flash['type'] ?? '') === 'error' ? 'pkg-alert-error' : 'pkg-alert-success'; ?>
+            <div class="pkg-alert <?= $flashClass ?>" role="alert">
+                <?= htmlspecialchars((string) ($flash['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
         <div class="packages-toolbar">
             <div class="packages-toolbar-left">
                 <input type="text" id="packageSearchInput" class="search-input" placeholder="Search by package name">
@@ -151,7 +263,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                     <div class="admin-tab-dropdown-menu" id="pkgFilterMenu">
                         <button type="button" class="pkg-filter-opt active" data-filter="all">All Packages</button>
                         <button type="button" class="pkg-filter-opt" data-filter="active">Active Only</button>
-                        <button type="button" class="pkg-filter-opt" data-filter="inactive">Inactive Only</button>
+                        <button type="button" class="pkg-filter-opt" data-filter="archived">Archived Only</button>
                         <button type="button" class="pkg-filter-opt" data-filter="pinned">Pinned Only</button>
                     </div>
                 </div>
@@ -162,7 +274,90 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
 
         <hr class="packages-divider">
 
-        <section class="packages-grid" id="packagesGrid"></section>
+        <section class="packages-grid" id="packagesGrid">
+            <?php if ($loadError !== ''): ?>
+                <p class="empty-packages-msg" style="grid-column: 1 / -1;">
+                    <?= htmlspecialchars($loadError, ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php elseif (empty($packages)): ?>
+                <p class="empty-packages-msg" id="emptyPackagesMsg" style="grid-column: 1 / -1;">
+                    No travel packages have been added yet.
+                </p>
+            <?php else: ?>
+                <?php foreach ($packages as $pkg): ?>
+                    <?php
+                        $pkgId      = (int) $pkg['package_id'];
+                        $isActive   = ($pkg['status'] === 'active');
+                        $isPinned   = ((int) $pkg['is_featured'] === 1);
+                        $highlights = $highlightsByPkg[$pkgId] ?? [];
+                        $searchKey  = mb_strtolower($pkg['package_title'] . ' ' . $pkg['nation_name'], 'UTF-8');
+                        $imageSrc   = resolveImagePath($pkg['image_path']);
+                        $duration   = formatDuration((int) $pkg['num_days'], (int) $pkg['num_nights']);
+                    ?>
+                    <article
+                        class="package-admin-card"
+                        data-search="<?= htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8') ?>"
+                        data-status="<?= $isActive ? 'active' : 'archived' ?>"
+                        data-pinned="<?= $isPinned ? '1' : '0' ?>"
+                    >
+                        <div class="package-card-banner">
+                            <img
+                                src="<?= htmlspecialchars($imageSrc, ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars($pkg['package_title'], ENT_QUOTES, 'UTF-8') ?>"
+                                onerror="this.onerror=null;this.src='../assets/images/travel-logo-blue.png';"
+                            >
+                        </div>
+
+                        <div class="package-card-body">
+                            <div class="package-card-top">
+                                <div>
+                                    <span class="package-duration-text"><?= htmlspecialchars($duration, ENT_QUOTES, 'UTF-8') ?></span>
+                                    <h2 class="package-card-title"><?= htmlspecialchars($pkg['package_title'], ENT_QUOTES, 'UTF-8') ?></h2>
+                                    <?php if (trim((string) $pkg['nation_title']) !== ''): ?>
+                                        <p class="package-subtitle-text"><?= htmlspecialchars($pkg['nation_title'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="package-badges-col">
+                                    <?php if ($isActive): ?>
+                                        <span class="pkg-pill-navy">Active</span>
+                                    <?php else: ?>
+                                        <span class="pkg-pill-muted">Archived</span>
+                                    <?php endif; ?>
+                                    <?php if ($isPinned): ?>
+                                        <span class="pkg-pill-navy">Pinned</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <ul class="package-highlights-list">
+                                <?php if (!empty($highlights)): ?>
+                                    <?php foreach ($highlights as $landmark): ?>
+                                        <li><?= htmlspecialchars($landmark, ENT_QUOTES, 'UTF-8') ?></li>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <li style="list-style: none; margin-left: -16px; color: #64748B;">No itinerary stops yet.</li>
+                                <?php endif; ?>
+                            </ul>
+
+                            <div class="package-price-block">
+                                <span class="package-price-amount"><?= htmlspecialchars(formatPhp($pkg['price']), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="package-price-sub">Per person</span>
+                            </div>
+
+                            <div class="package-card-actions">
+                                <a href="package-management-view.php?id=<?= $pkgId ?>&amp;mode=view" class="btn-pkg-card">View</a>
+                                <a href="package-management-view.php?id=<?= $pkgId ?>&amp;mode=edit" class="btn-pkg-card">Edit</a>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+
+                <p class="empty-packages-msg" id="emptyPackagesMsg" style="grid-column: 1 / -1;" hidden>
+                    No travel packages match your search.
+                </p>
+            <?php endif; ?>
+        </section>
 
     </main>
 
@@ -193,301 +388,59 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         pkgFilterBtn.setAttribute('aria-expanded', 'false');
     });
 
-    function escapeHTML(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function forcePng(src) {
-        const s = String(src || '').trim();
-        if (!s) return '../assets/images/travel-logo-blue.png';
-        if (s.startsWith('data:image/')) return s;
-        return s.replace(/\.(jpe?g|webp)$/i, '.png');
-    }
-
-    const ASSET_MAP = {
-        inazuma: {
-            package: '../assets/images/inazuma_package.png',
-            itineraries: [
-                '../assets/images/Narukami_Island.png',
-                '../assets/images/Ritou_Trading_Port.png',
-                '../assets/images/Tenshukaku.png'
-            ]
-        },
-        mondstadt: {
-            package: '../assets/images/mondstadt_package.png',
-            itineraries: [
-                '../assets/images/Starfell_Lake.png',
-                '../assets/images/Windrise.png',
-                '../assets/images/Dornman_Port.png'
-            ]
-        }
-    };
-
-    const defaultPackages = [
-        {
-            id: 1,
-            name: 'Inazuma',
-            subtitle: 'Eternal Islands & Sacred Citadels',
-            description: 'Discover the eternal land of lightning, sacred cherry blossoms, and historic island citadels across the Inazuma archipelago.',
-            image: '../assets/images/inazuma_package.png',
-            price: 'Php 18,000',
-            days: 4,
-            nights: 3,
-            duration: '4 Days / 3 Nights',
-            isActive: true,
-            isPinned: true,
-            availability: [
-                { travelDate: 'December 22, 2026', slots: 30, remainingSlots: 28 }
-            ],
-            itineraries: [
-                {
-                    name: 'Narukami Island Grand Shrine',
-                    description: 'Ascend Mt. Yougou through vibrant vermilion torii gates to visit the sacred Grand Narukami Shrine and Sacred Sakura.',
-                    image: '../assets/images/Narukami_Island.png'
-                },
-                {
-                    name: 'Ritou Trading Port',
-                    description: 'Explore the bustling merchant docks, autumn maple avenues, and international trade district of Ritou.',
-                    image: '../assets/images/Ritou_Trading_Port.png'
-                },
-                {
-                    name: 'Tenshukaku',
-                    description: 'Walk along the grand avenues of Inazuma City leading up to the majestic seat of the Raiden Shogun.',
-                    image: '../assets/images/Tenshukaku.png'
-                }
-            ],
-            inclusions: [
-                '4 Days and 3 Nights Hotel Accommodation',
-                'Daily Hotel Breakfast',
-                'Inter-island Ferry & Port Transfers'
-            ],
-            exclusions: [
-                'Round Trip Airfare',
-                'Other meals and personal expenses',
-                'Hotel security deposits'
-            ],
-            vibe: 'Serene island temples, dramatic coastal cliffs, and vibrant festival evenings.',
-            wardrobe: 'Pack breathable layers, comfortable walking shoes for shrine steps, and a light rain jacket.',
-            bagChecklist: [
-                'Water bottle',
-                'Comfortable walking shoes',
-                'Light rain jacket',
-                'Camera'
-            ]
-        },
-        {
-            id: 2,
-            name: 'Mondstadt',
-            subtitle: 'Windswept Lakeshore to Harbor Gateway',
-            description: 'Experience the romantic charm of windmills, rolling green hills, and historic stone architecture from Starfell Lake to Dornman Port.',
-            image: '../assets/images/mondstadt_package.png',
-            price: 'Php 19,500',
-            days: 5,
-            nights: 4,
-            duration: '5 Days / 4 Nights',
-            isActive: true,
-            isPinned: false,
-            availability: [
-                { travelDate: 'December 04, 2026', slots: 35, remainingSlots: 35 }
-            ],
-            itineraries: [
-                {
-                    name: 'Starfell Lake',
-                    description: 'A serene freshwater lake surrounded by golden cliffs, clear waters, and scenic lakeside paths in Starfell Valley.',
-                    image: '../assets/images/Starfell_Lake.png'
-                },
-                {
-                    name: 'Windrise',
-                    description: 'Visit the iconic giant ancient tree overlooking rolling plains, drifting dandelion seeds, and open Anemo breezes.',
-                    image: '../assets/images/Windrise.png'
-                },
-                {
-                    name: 'Dornman Port',
-                    description: 'Explore Mondstadt’s northern harbor gateway lined with coastal piers, windmills, and trade routes.',
-                    image: '../assets/images/Dornman_Port.png'
-                }
-            ],
-            inclusions: [
-                '5 Days and 4 Nights Hotel Accommodation',
-                'Daily Hotel Breakfast',
-                'Round trip airport & port transfers'
-            ],
-            exclusions: [
-                'Round Trip Airfare',
-                'Other meals and personal expenses',
-                'Hotel security deposits'
-            ],
-            vibe: 'Welcome to Mondstadt, where you will experience breezy days, rolling hills, and a relaxing countryside atmosphere—perfect for leisurely walks and peaceful picnics.',
-            wardrobe: 'Pack light layers, a sturdy windbreaker for the Anemo breezes near Starfell Lake and Windrise, and comfortable walking shoes.',
-            bagChecklist: [
-                'Water bottle',
-                'Personal medications',
-                'Walking shoes',
-                'Windbreaker',
-                'Light layers'
-            ]
-        }
-    ];
-
-    function normalizePackageImage(pkg) {
-        if (pkg?.image && String(pkg.image).startsWith('data:image/')) {
-            return pkg.image;
-        }
-        const key = String(pkg?.name || '').toLowerCase();
-        const preset = ASSET_MAP[key];
-        if (preset) return preset.package;
-        return forcePng(pkg?.image);
-    }
-
-    function ensureThreeItineraries(pkgName, rawList, fallbackList) {
-        const key = String(pkgName || '').toLowerCase();
-        const preset = ASSET_MAP[key];
-        const base = Array.isArray(rawList) ? [...rawList] : [];
-        const fb = Array.isArray(fallbackList) ? fallbackList : defaultPackages[0].itineraries;
-
-        while (base.length < 3) {
-            const fill = fb[base.length] || fb[0];
-            base.push({ ...fill });
-        }
-
-        return base.slice(0, 3).map((item, idx) => {
-            const fallbackItem = fb[idx] || fb[0];
-            const isStaleCider = String(item?.name || '').trim().toLowerCase() === 'cider lake';
-            const customImg = (item?.image && String(item.image).startsWith('data:image/')) ? item.image : null;
-            return {
-                ...fallbackItem,
-                ...item,
-                name: isStaleCider ? fallbackItem.name : (item?.name || fallbackItem.name),
-                description: isStaleCider ? fallbackItem.description : (item?.description || fallbackItem.description),
-                image: customImg || (preset ? preset.itineraries[idx] : forcePng(item?.image || fallbackItem.image))
-            };
-        });
-    }
-
-    function getManagedPackages() {
-        let saved = null;
-        try {
-            saved = JSON.parse(localStorage.getItem('managedPackages'));
-        } catch (err) {
-            saved = null;
-        }
-
-        const sourceList = (Array.isArray(saved) && saved.length > 0) ? saved : defaultPackages;
-
-        const list = sourceList.map(pkg => {
-            const fallback = defaultPackages.find(d => Number(d.id) === Number(pkg.id)) || defaultPackages[0];
-            const pkgName = pkg.name || fallback.name;
-
-            return {
-                ...fallback,
-                ...pkg,
-                name: pkgName,
-                subtitle: fallback.subtitle || pkg.subtitle || '',
-                duration: pkg.duration || fallback.duration,
-                price: pkg.price || fallback.price,
-                isActive: pkg.isActive !== undefined ? Boolean(pkg.isActive) : Boolean(fallback.isActive),
-                isPinned: pkg.isPinned !== undefined ? Boolean(pkg.isPinned) : Boolean(fallback.isPinned),
-                image: normalizePackageImage({ ...fallback, ...pkg }),
-                itineraries: ensureThreeItineraries(pkgName, pkg.itineraries, fallback.itineraries)
-            };
-        });
-
-        return [...list].sort((a, b) => {
-            const pinDiff = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
-            if (pinDiff !== 0) return pinDiff;
-            return Number(a.id || 0) - Number(b.id || 0);
-        });
-    }
-
     let currentFilter = 'all';
     const searchInput = document.getElementById('packageSearchInput');
-    const gridEl = document.getElementById('packagesGrid');
+    const cards = Array.from(document.querySelectorAll('#packagesGrid .package-admin-card'));
+    const emptyMsg = document.getElementById('emptyPackagesMsg');
 
-    function renderPackages() {
-        const packages = getManagedPackages();
+    function applyFilters() {
         const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
 
-        const filtered = packages.filter(pkg => {
-            const matchesName = !query || (pkg.name || '').toLowerCase().includes(query);
-            if (!matchesName) return false;
-            if (currentFilter === 'active') return Boolean(pkg.isActive);
-            if (currentFilter === 'inactive') return !Boolean(pkg.isActive);
-            if (currentFilter === 'pinned') return Boolean(pkg.isPinned);
-            return true;
+        cards.forEach((card) => {
+            const searchText = card.dataset.search || '';
+            const status = card.dataset.status || '';
+            const isPinned = card.dataset.pinned === '1';
+
+            const matchesSearch = !query || searchText.includes(query);
+            let matchesFilter = true;
+
+            if (currentFilter === 'active') {
+                matchesFilter = status === 'active';
+            } else if (currentFilter === 'archived') {
+                matchesFilter = status === 'archived';
+            } else if (currentFilter === 'pinned') {
+                matchesFilter = isPinned;
+            }
+
+            const show = matchesSearch && matchesFilter;
+            card.hidden = !show;
+            if (show) {
+                card.style.removeProperty('display');
+                visibleCount++;
+            } else {
+                card.style.setProperty('display', 'none', 'important');
+            }
         });
 
-        gridEl.innerHTML = '';
-
-        if (filtered.length === 0) {
-            gridEl.innerHTML = `<p class="empty-packages-msg">No travel packages match your search.</p>`;
-            return;
+        if (emptyMsg && cards.length > 0) {
+            emptyMsg.hidden = visibleCount > 0;
         }
-
-        filtered.forEach(pkg => {
-            const durationText = pkg.duration || `${pkg.days || 3} Days / ${pkg.nights || 2} Nights`;
-            const highlights = (pkg.itineraries || []).slice(0, 3);
-            const highlightsHTML = highlights.map(it => `<li>${escapeHTML(it.name)}</li>`).join('');
-            const imageSrc = normalizePackageImage(pkg);
-
-            const card = document.createElement('article');
-            card.className = 'package-admin-card';
-
-            card.innerHTML = `
-                <div class="package-card-banner">
-                    <img src="${escapeHTML(imageSrc)}" alt="${escapeHTML(pkg.name)}" onerror="this.onerror=null;this.src='../assets/images/travel-logo-blue.png'">
-                </div>
-
-                <div class="package-card-body">
-                    <div class="package-card-top">
-                        <div>
-                            <span class="package-duration-text">${escapeHTML(durationText)}</span>
-                            <h2 class="package-card-title">${escapeHTML(pkg.name)}</h2>
-                            ${pkg.subtitle ? `<p class="package-subtitle-text">${escapeHTML(pkg.subtitle)}</p>` : ''}
-                        </div>
-
-                        <div class="package-badges-col">
-                            ${pkg.isActive ? '<span class="pkg-pill-navy">Active</span>' : '<span class="pkg-pill-muted">Inactive</span>'}
-                            ${pkg.isPinned ? '<span class="pkg-pill-navy">Pinned</span>' : ''}
-                        </div>
-                    </div>
-
-                    <ul class="package-highlights-list">
-                        ${highlightsHTML}
-                    </ul>
-
-                    <div class="package-price-block">
-                        <span class="package-price-amount">${escapeHTML(pkg.price)}</span>
-                        <span class="package-price-sub">Per person</span>
-                    </div>
-
-                    <div class="package-card-actions">
-                        <a href="package-management-view.php?id=${encodeURIComponent(pkg.id)}&mode=view" class="btn-pkg-card">View</a>
-                        <a href="package-management-view.php?id=${encodeURIComponent(pkg.id)}&mode=edit" class="btn-pkg-card">Edit</a>
-                    </div>
-                </div>
-            `;
-            gridEl.appendChild(card);
-        });
     }
 
-    document.querySelectorAll('.pkg-filter-opt').forEach(btn => {
+    document.querySelectorAll('.pkg-filter-opt').forEach((btn) => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.pkg-filter-opt').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.pkg-filter-opt').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             currentFilter = btn.dataset.filter;
-            pkgFilterLabel.textContent = btn.dataset.filter === 'all' ? 'Filter' : btn.textContent;
+            pkgFilterLabel.textContent = currentFilter === 'all' ? 'Filter' : btn.textContent;
             pkgFilterWrap.classList.remove('open');
-            renderPackages();
+            pkgFilterBtn.setAttribute('aria-expanded', 'false');
+            applyFilters();
         });
     });
 
-    searchInput.addEventListener('input', renderPackages);
-    document.addEventListener('DOMContentLoaded', renderPackages);
+    searchInput.addEventListener('input', applyFilters);
     </script>
 
 </body>
