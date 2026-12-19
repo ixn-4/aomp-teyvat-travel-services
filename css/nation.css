@@ -50,52 +50,9 @@ a {
     color: inherit;
 }
 
-/* -------------------- NAVIGATION BAR -------------------- */
-.navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 72px;
-    background-color: var(--white);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 6%;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    z-index: 1000;
-}
-
-.logo-image {
-    height: 44px;
-    width: auto;
-    display: block;
-}
-
-.nav-menu {
-    display: flex;
-    list-style: none;
-    gap: 28px;
-    align-items: center;
-}
-
-.nav-menu a {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-muted);
-    transition: color 0.2s ease;
-}
-
-.nav-menu a:hover,
-.nav-menu a.active {
-    color: var(--brand-blue);
-    font-weight: 700;
-}
-
 /* -------------------- HERO SECTION -------------------- */
 .hero-container {
-    margin-top: 72px;
+    margin-top: 0px;
     min-height: 550px;
     display: flex;
     align-items: center;
@@ -136,39 +93,18 @@ a {
     font-family: var(--font-sans);
     font-size: clamp(15px, 1.35vw, 18.5px);
     font-weight: 500;
-    letter-spacing: 0;
     line-height: 1.35;
     margin-bottom: 24px;
     text-shadow: 0 4px 9px rgba(0, 0, 0, 0.48);
 }
 
-.hero-mondstadt {
-    background-image: url('../assets/images/mondsadtbg1.png');
-}
-
-.hero-liyue {
-    background-image: url('../assets/images/liyuebg1.png');
-}
-
-.hero-inazuma {
-    background-image: url('../assets/images/inazumabg1.png');
-}
-
-.hero-sumeru {
-    background-image: url('../assets/images/sumerubg1.png');
-}
-
-.hero-fontaine {
-    background-image: url('../assets/images/fontainebg1.png');
-}
-
-.hero-natlan {
-    background-image: url('../assets/images/natlanbg1.png');
-}
-
-.hero-snezhnaya {
-    background-image: url('../assets/images/snezhnayabg1.png');
-}
+.hero-mondstadt { background-image: url('../assets/images/mondsadtbg1.png'); }
+.hero-liyue { background-image: url('../assets/images/liyuebg1.png'); }
+.hero-inazuma { background-image: url('../assets/images/inazumabg1.png'); }
+.hero-sumeru { background-image: url('../assets/images/sumerubg1.png'); }
+.hero-fontaine { background-image: url('../assets/images/fontainebg1.png'); }
+.hero-natlan { background-image: url('../assets/images/natlanbg1.png'); }
+.hero-snezhnaya { background-image: url('../assets/images/snezhnayabg1.png'); }
 
 /* Gold CTA Button */
 .btn-gold {
@@ -190,9 +126,9 @@ a {
     transform: translateY(-2px);
 }
 
-/* -------------------- SECTION HEADERS (HYWENHEI + 72PX STRIP) -------------------- */
+/* -------------------- SECTION HEADERS -------------------- */
 .section-header-strip {
-    background-color: var(--white);
+    background-color: rgba(255, 255, 255, 0.92);
     min-height: 72px;
     display: flex;
     align-items: center;
@@ -214,159 +150,208 @@ a {
 }
 
 /* Mondstadt Section Backgrounds */
-.section-bg-overview {
-    background-image: url('../assets/images/mondstadtbg2.png');
-}
+.section-bg-overview { background-image: url('../assets/images/mondstadtbg2.png'); }
+.section-bg-itinerary { background-image: url('../assets/images/mondstadtbg3.png'); }
+.section-bg-packages { background-image: url('../assets/images/mondstadtbg4.png'); }
+.section-bg-guide { background-image: url('../assets/images/mondstadtbg5.png'); }
 
-.section-bg-itinerary {
-    background-image: url('../assets/images/mondstadtbg3.png');
-}
+/* Liyue */
+.section-bg-liyue-overview { background-image: url('../assets/images/liyuebg2.png'); }
+.section-bg-liyue-itinerary { background-image: url('../assets/images/liyuebg3.png'); }
+.section-bg-liyue-packages { background-image: url('../assets/images/liyuebg4.png'); }
+.section-bg-liyue-guide { background-image: url('../assets/images/liyuebg5.png'); }
 
-.section-bg-packages {
-    background-image: url('../assets/images/mondstadtbg4.png');
-}
+/* Inazuma */
+.section-bg-inazuma-overview { background-image: url('../assets/images/inazumabg2.png'); }
+.section-bg-inazuma-itinerary { background-image: url('../assets/images/inazumabg3.png'); }
+.section-bg-inazuma-packages { background-image: url('../assets/images/inazumabg4.png'); }
+.section-bg-inazuma-guide { background-image: url('../assets/images/inazumabg5.png'); }
 
-.section-bg-guide {
-    background-image: url('../assets/images/mondstadtbg5.png');
-}
+/* Sumeru */
+.section-bg-sumeru-overview { background-image: url('../assets/images/sumerubg2.png'); }
+.section-bg-sumeru-itinerary { background-image: url('../assets/images/sumerubg3.png'); }
+.section-bg-sumeru-packages { background-image: url('../assets/images/sumerubg4.png'); }
+.section-bg-sumeru-guide { background-image: url('../assets/images/sumerubg5.png'); }
 
-/* Liyue Section Backgrounds */
-.section-bg-liyue-overview {
-    background-image: url('../assets/images/liyuebg2.png');
-}
+/* Fontaine */
+.section-bg-fontaine-overview { background-image: url('../assets/images/fontainebg2.png'); }
+.section-bg-fontaine-itinerary { background-image: url('../assets/images/fontainebg3.png'); }
+.section-bg-fontaine-packages { background-image: url('../assets/images/fontainebg4.png'); }
+.section-bg-fontaine-guide { background-image: url('../assets/images/fontainebg5.png'); }
 
-.section-bg-liyue-itinerary {
-    background-image: url('../assets/images/liyuebg3.png');
-}
+/* Natlan */
+.section-bg-natlan-overview { background-image: url('../assets/images/natlanbg2.png'); }
+.section-bg-natlan-itinerary { background-image: url('../assets/images/natlanbg3.png'); }
+.section-bg-natlan-packages { background-image: url('../assets/images/natlanbg4.png'); }
+.section-bg-natlan-guide { background-image: url('../assets/images/natlanbg5.png'); }
 
-.section-bg-liyue-packages {
-    background-image: url('../assets/images/liyuebg4.png');
-}
+/* Snezhnaya */
+.section-bg-snezhnaya-overview { background-image: url('../assets/images/snezhnayabg2.png'); }
+.section-bg-snezhnaya-itinerary { background-image: url('../assets/images/snezhnayabg3.png'); }
+.section-bg-snezhnaya-packages { background-image: url('../assets/images/snezhnayabg4.png'); }
+.section-bg-snezhnaya-guide { background-image: url('../assets/images/snezhnayabg5.png'); }
 
-.section-bg-liyue-guide {
-    background-image: url('../assets/images/liyuebg5.png');
-}
-
-/* Inazuma Section Backgrounds */
-.section-bg-inazuma-overview {
-    background-image: url('../assets/images/inazumabg2.png');
-}
-
-.section-bg-inazuma-itinerary {
-    background-image: url('../assets/images/inazumabg3.png');
-}
-
-.section-bg-inazuma-packages {
-    background-image: url('../assets/images/inazumabg4.png');
-}
-
-.section-bg-inazuma-guide {
-    background-image: url('../assets/images/inazumabg5.png');
-}
-
-/* Sumeru Section Backgrounds */
-.section-bg-sumeru-overview {
-    background-image: url('../assets/images/sumerubg2.png');
-}
-
-.section-bg-sumeru-itinerary {
-    background-image: url('../assets/images/sumerubg3.png');
-}
-
-.section-bg-sumeru-packages {
-    background-image: url('../assets/images/sumerubg4.png');
-}
-
-.section-bg-sumeru-guide {
-    background-image: url('../assets/images/sumerubg5.png');
-}
-
-/* Fontaine Section Backgrounds */
-.section-bg-fontaine-overview {
-    background-image: url('../assets/images/fontainebg2.png');
-}
-
-.section-bg-fontaine-itinerary {
-    background-image: url('../assets/images/fontainebg3.png');
-}
-
-.section-bg-fontaine-packages {
-    background-image: url('../assets/images/fontainebg4.png');
-}
-
-.section-bg-fontaine-guide {
-    background-image: url('../assets/images/fontainebg5.png');
-}
-
-/* Natlan Section Backgrounds */
-.section-bg-natlan-overview {
-    background-image: url('../assets/images/natlanbg2.png');
-}
-
-.section-bg-natlan-itinerary {
-    background-image: url('../assets/images/natlanbg3.png');
-}
-
-.section-bg-natlan-packages {
-    background-image: url('../assets/images/natlanbg4.png');
-}
-
-.section-bg-natlan-guide {
-    background-image: url('../assets/images/natlanbg5.png');
-}
-
-/* Snezhnaya Section Backgrounds */
-.section-bg-snezhnaya-overview {
-    background-image: url('../assets/images/snezhnayabg2.png');
-}
-
-.section-bg-snezhnaya-itinerary {
-    background-image: url('../assets/images/snezhnayabg3.png');
-}
-
-.section-bg-snezhnaya-packages {
-    background-image: url('../assets/images/snezhnayabg4.png');
-}
-
-.section-bg-snezhnaya-guide {
-    background-image: url('../assets/images/snezhnayabg5.png');
-}
-
-/* Matches navbar 6% horizontal alignment across all sections */
 .section-container {
     width: 100%;
     padding: 46px 6% 56px;
 }
 
-/* -------------------- OVERVIEW CARD -------------------- */
-.overview-card-overlay-box {
-    position: relative;
-    width: 100%;
-    background: transparent;
+/* -------------------- 1. PACKAGE SELECTION CARDS -------------------- */
+.package-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
 }
 
-.overview-base-img {
+.selection-card {
+    background-color: var(--white);
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.selection-card.active {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 2px var(--accent-gold), var(--shadow-soft);
+}
+
+.selection-card-img {
     width: 100%;
-    height: auto;
+    height: 175px;
+    overflow: hidden;
+}
+
+.selection-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
 }
 
-.overview-right-content {
-    position: absolute;
-    top: 10%;
-    right: 3%;
-    width: 46%;
+.selection-card-body {
+    padding: 18px 20px 20px;
     display: flex;
     flex-direction: column;
-    gap: clamp(16px, 2.2vw, 28px);
-    padding: 8px 12px;
+    flex: 1;
+}
+
+.selection-duration {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--brand-blue);
+    margin-bottom: 4px;
+}
+
+.selection-title {
+    font-family: var(--font-secondary-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--overview-navy);
+    line-height: 1.1;
+}
+
+.selection-pkg-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 4px 0 10px;
+    line-height: 1.35;
+}
+
+.selection-stops {
+    list-style: disc;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text-dark);
+    line-height: 1.55;
+    margin-bottom: 16px;
+}
+
+.selection-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid rgba(15, 63, 108, 0.08);
+    padding-top: 12px;
+}
+
+.selection-price {
+    font-family: var(--font-secondary-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--overview-navy);
+    border-left: 3px solid var(--brand-blue);
+    padding-left: 8px;
+    line-height: 1.1;
+}
+
+.selection-btn {
+    padding: 8px 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+}
+
+/* -------------------- 2. OVERVIEW CARD -------------------- */
+.overview-card {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    background-color: var(--white);
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+}
+
+.overview-left {
+padding: 22px;
+display: flex;
+flex-direction: column;
+justify-content: flex-start;
+gap: 14px;
+height: 100%;
+min-height: 0;
+}
+
+.overview-photo {
+width: 100%;
+flex: 1 1 auto;
+min-height: 220px;
+height: auto;
+border-radius: 10px;
+object-fit: cover;
+display: block;
+}
+
+.overview-caption-title {
+    font-family: var(--font-secondary-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    letter-spacing: 0.5px;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.overview-right {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
 }
 
 .overview-desc {
     font-family: var(--font-sans);
-    font-size: clamp(15px, 1.85vw, 24px);
+    font-size: clamp(15px, 1.35vw, 19px);
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.45;
     color: var(--overview-navy);
 }
 
@@ -379,7 +364,7 @@ a {
 
 .duration-label {
     font-family: var(--font-sans);
-    font-size: clamp(12px, 1.1vw, 15px);
+    font-size: clamp(12px, 1.1vw, 14px);
     font-weight: 700;
     letter-spacing: 0.8px;
     color: var(--brand-blue);
@@ -387,7 +372,7 @@ a {
 
 .price-amount {
     font-family: var(--font-secondary-heading);
-    font-size: clamp(32px, 3.8vw, 48px);
+    font-size: clamp(32px, 3.4vw, 44px);
     font-weight: 700;
     color: var(--overview-navy);
     line-height: 1.08;
@@ -395,40 +380,17 @@ a {
 
 .price-subtext {
     font-family: var(--font-sans);
-    font-size: clamp(12px, 1.1vw, 15px);
+    font-size: clamp(12px, 1.1vw, 14px);
     font-weight: 500;
     color: var(--text-muted);
 }
 
 .overview-inquire-btn {
-    margin-top: clamp(10px, 1.4vw, 18px);
+    margin-top: 10px;
     padding: 10px 26px;
 }
 
-.overview-bottom-caption {
-    position: absolute;
-    bottom: 4.2%;
-    left: 2.8%;
-}
-
-.overview-bottom-caption h3 {
-    font-family: var(--font-secondary-heading);
-    font-size: clamp(22px, 2.5vw, 34px);
-    font-weight: 700;
-    color: var(--brand-blue);
-    line-height: 1.12;
-    margin-bottom: 4px;
-}
-
-.overview-bottom-caption p {
-    font-family: var(--font-sans);
-    font-size: clamp(13.5px, 1.45vw, 19px);
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--text-muted);
-}
-
-/* -------------------- FEATURED ITINERARIES CAROUSEL -------------------- */
+/* -------------------- 3. FEATURED ITINERARIES -------------------- */
 .carousel-wrapper {
     position: relative;
     width: 100%;
@@ -440,8 +402,6 @@ a {
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     border-radius: 14px;
-    border: 1px solid #93c5fd;
-    box-shadow: var(--shadow-soft);
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -454,11 +414,55 @@ a {
     flex: 0 0 100%;
     width: 100%;
     scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: 0.44fr 0.56fr;
+    background-color: var(--white);
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    min-height: 320px;
 }
 
-.itinerary-slide img {
+.itinerary-text {
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+.itinerary-eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--brand-blue);
+    text-transform: uppercase;
+}
+
+.itinerary-heading {
+    font-family: var(--font-secondary-heading);
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 700;
+    color: var(--overview-navy);
+    line-height: 1.15;
+}
+
+.itinerary-desc {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-dark);
+}
+
+.itinerary-image {
     width: 100%;
-    height: auto;
+    height: 100%;
+}
+
+.itinerary-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
 }
 
@@ -466,7 +470,7 @@ a {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-top: 22px;
+    margin-top: 20px;
 }
 
 .carousel-dot {
@@ -484,19 +488,77 @@ a {
     width: 40px;
 }
 
-/* -------------------- PACKAGE DETAILS -------------------- */
-.full-export-wrapper {
-    width: 100%;
+/* -------------------- 4. PACKAGE DETAILS -------------------- */
+.package-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
 }
 
-.full-export-img {
-    width: 100%;
-    height: auto;
-    display: block;
+.details-card {
+    background-color: var(--white);
+    border: 1.5px solid #93c5fd;
     border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: var(--shadow-soft);
 }
 
-/* -------------------- TRAVEL GUIDE -------------------- */
+.details-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(15, 63, 108, 0.1);
+}
+
+.details-title {
+    font-family: var(--font-secondary-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+}
+
+.details-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background-color: rgba(23, 100, 160, 0.08);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.details-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text-dark);
+}
+
+.details-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.45;
+}
+
+.included-list li::before {
+    content: "✓";
+    color: #16a34a;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.not-included-list li::before {
+    content: "✕";
+    color: #dc2626;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* -------------------- 5. TRAVEL GUIDE -------------------- */
 .travel-guide-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -536,37 +598,43 @@ a {
     color: var(--text-dark);
 }
 
-/* -------------------- FOOTER (FULL EDGE-TO-EDGE WIDTH) -------------------- */
-.footer-section {
-    width: 100%;
-    background-color: var(--white);
-    padding: 0;
-}
-
-.footer-img-wrapper {
-    width: 100%;
-}
-
-.footer-full-img {
-    width: 100%;
-    height: auto;
-    display: block;
+/* -------------------- RESPONSIVE -------------------- */
+@media (max-width: 1024px) {
+    .package-selection-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 820px) {
-    .overview-right-content,
-    .overview-bottom-caption {
-        position: static;
-        width: 100%;
-        height: auto;
-        padding: 16px;
-    }
-
+    .package-selection-grid,
+    .overview-card,
+    .itinerary-slide,
+    .package-details-grid,
     .travel-guide-grid {
         grid-template-columns: 1fr;
     }
 
-    .nav-menu {
-        display: none;
+    .overview-right {
+        padding: 20px;
+    }
+
+    .itinerary-slide {
+        min-height: auto;
+    }
+
+    .itinerary-image {
+        order: -1;
+        height: 220px;
+    }
+}
+
+@media (max-width: 560px) {
+    .package-selection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .selection-footer {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
