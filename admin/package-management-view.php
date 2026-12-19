@@ -159,14 +159,14 @@ $mode = $raw_mode;
         .pkg-duration-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 16px;
         }
         .pkg-status-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-top: 4px;
+            margin-top: 12px;
             padding: 8px 12px;
             border: 1px solid #DCE6F0;
             border-radius: 8px;
@@ -210,6 +210,7 @@ $mode = $raw_mode;
             margin-bottom: 5px;
         }
         .pkg-field input,
+        .pkg-field select,
         .pkg-field textarea {
             width: 100%;
             box-sizing: border-box;
@@ -220,6 +221,21 @@ $mode = $raw_mode;
             font-size: 0.82rem;
             color: #334155;
             background: #FFFFFF;
+        }
+        .pkg-field select {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A77A8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 34px;
+        }
+        .pkg-field select:disabled {
+            background-color: #F8FAFC;
+            color: #475569;
+            cursor: default;
+            opacity: 1;
         }
         .pkg-field input::placeholder,
         .pkg-field textarea::placeholder,
@@ -233,7 +249,7 @@ $mode = $raw_mode;
             resize: none;
         }
         .pkg-field textarea:not([readonly]) {
-            min-height: 92px;
+            min-height: 112px;
             resize: vertical;
         }
         .pkg-field input[type="number"]::-webkit-outer-spin-button,
@@ -247,9 +263,9 @@ $mode = $raw_mode;
         .pkg-preview-box {
             border: 1px solid #C9D8E6;
             border-radius: 8px;
-            height: 215px;
+            height: 256px;
             overflow: hidden;
-            background: #EBF2F7;
+            background: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -260,15 +276,25 @@ $mode = $raw_mode;
             object-fit: cover;
             display: block;
         }
+        .pkg-preview-box img.is-placeholder-logo {
+            width: 55%;
+            height: auto;
+            max-height: 60%;
+            object-fit: contain;
+        }
+        .pkg-img-btn-wrap {
+            display: flex;
+            justify-content: center;
+        }
         .btn-change-img {
-            margin-top: 10px;
-            width: 100%;
+            margin-top: 12px;
+            min-width: 150px;
             background: #FCE39A;
             border: 1px solid #F3D172;
             color: #173B61;
             font-size: 0.8rem;
             font-weight: 600;
-            padding: 8px 14px;
+            padding: 8px 18px;
             border-radius: 6px;
             cursor: pointer;
         }
@@ -363,6 +389,9 @@ $mode = $raw_mode;
             height: 170px;
             overflow: hidden;
             background: #EBF2F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .itin-preview-box img {
             width: 100%;
@@ -446,14 +475,26 @@ $mode = $raw_mode;
             <input type="file" id="pkgImageFile" class="hidden-file-input" accept="image/png,image/jpeg,image/webp">
 
             <section class="pkg-section-box">
-                <div class="pkg-section-header">
-                    <h2 class="pkg-section-title">Package Information</h2>
+                <!-- Full-width Package Name* matching layout -->
+                <div class="pkg-field">
+                    <label for="pkgName">Package Name*</label>
+                    <input type="text" id="pkgName">
                 </div>
+
                 <div class="pkg-grid-2">
                     <div>
                         <div class="pkg-field">
-                            <label for="pkgName">Package Name*</label>
-                            <input type="text" id="pkgName">
+                            <label for="pkgNation">Nation *</label>
+                            <select id="pkgNation">
+                                <option value="">Nation</option>
+                                <option value="Mondstadt">Mondstadt</option>
+                                <option value="Liyue">Liyue</option>
+                                <option value="Inazuma">Inazuma</option>
+                                <option value="Sumeru">Sumeru</option>
+                                <option value="Fontaine">Fontaine</option>
+                                <option value="Natlan">Natlan</option>
+                                <option value="Snezhnaya">Snezhnaya</option>
+                            </select>
                         </div>
                         <div class="pkg-field">
                             <label for="pkgDesc">Description*</label>
@@ -483,9 +524,9 @@ $mode = $raw_mode;
                         <div class="pkg-field">
                             <label>Package Display Image*</label>
                             <div class="pkg-preview-box">
-                                <img id="pkgPreviewImg" src="../assets/images/travel-logo-blue.png" alt="Package Display Preview" onerror="this.onerror=null;this.src='../assets/images/travel-logo-blue.png'">
+                                <img id="pkgPreviewImg" src="../assets/images/travel-logo-blue.png" alt="Package Display Preview" onerror="this.onerror=null;this.src='../assets/images/travel-logo-blue.png';this.classList.add('is-placeholder-logo');">
                             </div>
-                            <div id="pkgImageActionWrap"></div>
+                            <div class="pkg-img-btn-wrap" id="pkgImageActionWrap"></div>
                         </div>
                     </div>
                 </div>
@@ -656,6 +697,7 @@ $mode = $raw_mode;
         {
             id: 1,
             name: 'Inazuma',
+            nation: 'Inazuma',
             description: 'Discover the eternal land of lightning, sacred cherry blossoms, and historic island citadels across the Inazuma archipelago.',
             image: '../assets/images/inazuma_package.png',
             price: 'Php 18,000',
@@ -701,6 +743,7 @@ $mode = $raw_mode;
         {
             id: 2,
             name: 'Mondstadt',
+            nation: 'Mondstadt',
             description: 'Experience the romantic charm of windmills, rolling green hills, and historic stone architecture from Starfell Lake to Dornman Port.',
             image: '../assets/images/mondstadt_package.png',
             price: 'Php 19,500',
@@ -764,6 +807,9 @@ $mode = $raw_mode;
             ...fallbackPkg,
             ...(rawPkg || {}),
             name: (rawPkg && rawPkg.name) ? rawPkg.name : fallbackPkg.name,
+            nation: (rawPkg && rawPkg.nation !== undefined && String(rawPkg.nation).trim() !== '')
+                ? rawPkg.nation
+                : (fallbackPkg.nation || ''),
             isActive: rawPkg?.isActive !== undefined ? Boolean(rawPkg.isActive) : Boolean(fallbackPkg.isActive),
             isPinned: rawPkg?.isPinned !== undefined ? Boolean(rawPkg.isPinned) : Boolean(fallbackPkg.isPinned),
             wardrobe: scrubStaleCiderText((rawPkg && rawPkg.wardrobe) ? rawPkg.wardrobe : fallbackPkg.wardrobe),
@@ -824,6 +870,7 @@ $mode = $raw_mode;
             return {
                 id: Date.now(),
                 name: '',
+                nation: '',
                 description: '',
                 image: '../assets/images/travel-logo-blue.png',
                 price: '',
@@ -896,6 +943,7 @@ $mode = $raw_mode;
     function syncFormToDraft() {
         if (!draftPkg) return;
         draftPkg.name = document.getElementById('pkgName').value;
+        draftPkg.nation = document.getElementById('pkgNation').value;
         draftPkg.description = document.getElementById('pkgDesc').value;
         draftPkg.price = document.getElementById('pkgPrice').value;
 
@@ -1026,6 +1074,7 @@ $mode = $raw_mode;
         updateStatusButtonUI();
 
         const nameEl = document.getElementById('pkgName');
+        const nationEl = document.getElementById('pkgNation');
         const descEl = document.getElementById('pkgDesc');
         const priceEl = document.getElementById('pkgPrice');
         const daysEl = document.getElementById('pkgDays');
@@ -1034,6 +1083,7 @@ $mode = $raw_mode;
         const wardEl = document.getElementById('pkgWardrobe');
 
         nameEl.value = pkg.name || '';
+        nationEl.value = pkg.nation || '';
         descEl.value = pkg.description || '';
         priceEl.value = pkg.price || '';
         daysEl.value = parts.days;
@@ -1043,7 +1093,7 @@ $mode = $raw_mode;
 
         nameEl.placeholder = 'Name package';
         descEl.placeholder = 'Describe package';
-        priceEl.placeholder = 'Price (e.g. Php 18,000)';
+        priceEl.placeholder = 'Price';
         daysEl.placeholder = 'Days';
         nightsEl.placeholder = 'Nights';
         vibeEl.placeholder = 'Describe the vibe and atmosphere of the package destination';
@@ -1052,10 +1102,13 @@ $mode = $raw_mode;
         [nameEl, descEl, priceEl, daysEl, nightsEl, vibeEl, wardEl].forEach(el => {
             el.readOnly = !isEditable;
         });
+        nationEl.disabled = !isEditable;
 
+        const imgSrc = forcePng(pkg.image || '../assets/images/travel-logo-blue.png');
         const previewImg = document.getElementById('pkgPreviewImg');
-        previewImg.src = forcePng(pkg.image || '../assets/images/travel-logo-blue.png');
+        previewImg.src = imgSrc;
         previewImg.alt = `${pkg.name || 'Package'} Display Preview`;
+        previewImg.classList.toggle('is-placeholder-logo', imgSrc.includes('travel-logo-blue.png'));
 
         document.getElementById('pkgImageActionWrap').innerHTML = isEditable
             ? `<button type="button" class="btn-change-img" onclick="triggerImagePicker(null)">Change Image</button>`

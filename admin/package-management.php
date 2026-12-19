@@ -1,6 +1,6 @@
 <?php
 session_start();
-$admin_name = $_SESSION['user_name'] ?? 'Travel team';
+$admin_name =$_SESSION['user_name'] ?? 'Travel team';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -63,7 +63,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             gap: 6px !important;
             flex-shrink: 0 !important;
         }
-        .pkg-mgmt-page .package-subtitle-text {
+        .pkg-mgmt-page .package-nation-text {
             margin: 4px 0 0;
             font-size: 0.85rem;
             color: #4A77A8;
@@ -232,7 +232,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         {
             id: 1,
             name: 'Inazuma',
-            subtitle: 'Eternal Islands & Sacred Citadels',
+            nation: 'Inazuma',
             description: 'Discover the eternal land of lightning, sacred cherry blossoms, and historic island citadels across the Inazuma archipelago.',
             image: '../assets/images/inazuma_package.png',
             price: 'Php 18,000',
@@ -283,7 +283,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         {
             id: 2,
             name: 'Mondstadt',
-            subtitle: 'Windswept Lakeshore to Harbor Gateway',
+            nation: 'Mondstadt',
             description: 'Experience the romantic charm of windmills, rolling green hills, and historic stone architecture from Starfell Lake to Dornman Port.',
             image: '../assets/images/mondstadt_package.png',
             price: 'Php 19,500',
@@ -387,7 +387,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                 ...fallback,
                 ...pkg,
                 name: pkgName,
-                subtitle: fallback.subtitle || pkg.subtitle || '',
+                nation: (pkg.nation !== undefined && String(pkg.nation).trim() !== '') ? pkg.nation : (fallback.nation || ''),
                 duration: pkg.duration || fallback.duration,
                 price: pkg.price || fallback.price,
                 isActive: pkg.isActive !== undefined ? Boolean(pkg.isActive) : Boolean(fallback.isActive),
@@ -413,7 +413,9 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         const query = searchInput.value.trim().toLowerCase();
 
         const filtered = packages.filter(pkg => {
-            const matchesName = !query || (pkg.name || '').toLowerCase().includes(query);
+            const matchesName = !query ||
+                (pkg.name || '').toLowerCase().includes(query) ||
+                (pkg.nation || '').toLowerCase().includes(query);
             if (!matchesName) return false;
             if (currentFilter === 'active') return Boolean(pkg.isActive);
             if (currentFilter === 'inactive') return !Boolean(pkg.isActive);
@@ -447,7 +449,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                         <div>
                             <span class="package-duration-text">${escapeHTML(durationText)}</span>
                             <h2 class="package-card-title">${escapeHTML(pkg.name)}</h2>
-                            ${pkg.subtitle ? `<p class="package-subtitle-text">${escapeHTML(pkg.subtitle)}</p>` : ''}
+                            ${pkg.nation ? `<p class="package-nation-text">${escapeHTML(pkg.nation)}</p>` : ''}
                         </div>
 
                         <div class="package-badges-col">
