@@ -40,29 +40,46 @@ function formatPhp(float|string $amount): string
     return 'Php ' . number_format($value, $decimals);
 }
 
-$generalPendingCount = 0;
-$packagePendingCount = 0;
-$paymentPendingCount = 0;
-$nextGeneral         = null;
-$nextPackage         = null;
-$nextBooking         = null;
-$pinnedPackage       = null;
-$defaultYear   = (int) date('Y');
-$chartPackages = [];
-$chartSeries   = []; //Values gonna be [year => ['all' => [12 counts], package_id => [12 counts]]]
+function formatShortDate(?string $dateTime): string
+{
+    $trimmed = trim((string) $dateTime);
+    if ($trimmed === '') {
+        return '';
+    }
+
+    try {
+        return (new DateTimeImmutable($trimmed))->format('M j, Y');
+    } catch (Exception) {
+        return '';
+    }
+}
+
+$generalPendingCount    = 0;
+$packagePendingCount    = 0;
+$paymentPendingCount    = 0;
+$overdueBookingCount    = 0;
+$nextGeneral            = null;
+$nextPackage            = null;
+$nextBooking            = null;
+$pinnedPackage          = null;
+$defaultYear            = (int) date('Y');
+$chartPackages          = [];
+$chartSeries            = []; // Values: [year => ['all' => [12 counts], package_id => [12 counts]]]
 $totalRevenue           = 0.0;
-$receivedPaymentCount   = 0;
+$totalRefunded          = 0.0;
+$verifiedPaymentCount   = 0;
+$refundedPaymentCount   = 0;
 $confirmingPaymentCount = 0;
 
 try {
     $generalPendingCount = (int) $pdo
-        ->query("SELECT COUNT(*) FROM General_Inquiries WHERE status = 'Pending'")
+        ->query("SELECT COUNT(*) FROM general_inquiries WHERE status = 'Pending'")
         ->fetchColumn();
 
     $stmt = $pdo->query("
         SELECT gi.general_inquiry_id, c.full_name
-        FROM General_Inquiries gi
-        JOIN Clients c ON c.client_id = gi.client_id
+        FROM general_inquiries gi
+        JOIN clients c ON c.client_id = gi.client_id
         WHERE gi.status = 'Pending'
         ORDER BY gi.created_at ASC, gi.general_inquiry_id ASC
         LIMIT 1
@@ -70,13 +87,13 @@ try {
     $nextGeneral = $stmt->fetch() ?: null;
 
     $packagePendingCount = (int) $pdo
-        ->query("SELECT COUNT(*) FROM Package_Inquiries WHERE status = 'Pending'")
+        ->query("SELECT COUNT(*) FROM package_inquiries WHERE status = 'Pending'")
         ->fetchColumn();
 
     $stmt = $pdo->query("
         SELECT pi.package_inquiry_id, p.package_title
-        FROM Package_Inquiries pi
-        JOIN Packages p ON p.package_id = pi.package_id
+        FROM package_inquiries pi
+        JOIN packages p ON p.package_id = pi.package_id
         WHERE pi.status = 'Pending'
         ORDER BY pi.created_at ASC, pi.package_inquiry_id ASC
         LIMIT 1
@@ -84,30 +101,48 @@ try {
     $nextPackage = $stmt->fetch() ?: null;
 
     $paymentPendingCount = (int) $pdo
-        ->query("SELECT COUNT(*) FROM Bookings WHERE booking_status = 'Pending Payment'")
+        ->query("SELECT COUNT(*) FROM bookings WHERE booking_status = 'Pending Payment'")
+        ->fetchColumn();
+
+    $overdueBookingCount = (int) $pdo
+        ->query("
+            SELECT COUNT(*)
+            FROM bookings
+            WHERE booking_status IN ('Pending Payment', 'Confirmed')
+              AND remaining_balance > 0
+              AND payment_deadline IS NOT NULL
+              AND payment_deadline < NOW()
+        ")
         ->fetchColumn();
 
     $stmt = $pdo->query("
         SELECT
             b.booking_id,
             b.remaining_balance,
+            b.payment_deadline,
             b.booking_status,
             p.package_title,
             p.num_days,
-            ps.start_date
-        FROM Bookings b
-        JOIN Package_Inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
-        JOIN Packages p ON p.package_id = pi.package_id
-        JOIN Package_Schedules ps ON ps.schedule_id = pi.schedule_id
-        WHERE b.booking_status = 'Pending Payment'
-        ORDER BY ps.start_date ASC, b.booking_id ASC
+            ps.start_date,
+            (b.payment_deadline IS NOT NULL AND b.payment_deadline < NOW()) AS is_overdue
+        FROM bookings b
+        JOIN package_inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
+        JOIN packages p           ON p.package_id          = pi.package_id
+        JOIN package_schedules ps ON ps.schedule_id        = pi.schedule_id
+        WHERE b.booking_status IN ('Pending Payment', 'Confirmed')
+          AND b.remaining_balance > 0
+        ORDER BY
+            (b.payment_deadline IS NULL) ASC,
+            b.payment_deadline ASC,
+            ps.start_date ASC,
+            b.booking_id ASC
         LIMIT 1
     ");
     $nextBooking = $stmt->fetch() ?: null;
 
     $stmt = $pdo->query("
         SELECT package_title, price, num_days, num_nights, is_featured, status
-        FROM Packages
+        FROM packages
         ORDER BY
             (status = 'active') DESC,
             is_featured DESC,
@@ -119,7 +154,7 @@ try {
 
     $chartPackages = $pdo->query("
         SELECT package_id, package_title, status
-        FROM Packages
+        FROM packages
         ORDER BY (status = 'active') DESC, package_title ASC
     ")->fetchAll();
 
@@ -129,9 +164,9 @@ try {
             YEAR(ps.start_date)  AS travel_year,
             MONTH(ps.start_date) AS travel_month,
             COUNT(b.booking_id)  AS booking_count
-        FROM Bookings b
-        JOIN Package_Inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
-        JOIN Package_Schedules ps ON ps.schedule_id = pi.schedule_id
+        FROM bookings b
+        JOIN package_inquiries pi ON pi.package_inquiry_id = b.package_inquiry_id
+        JOIN package_schedules ps ON ps.schedule_id        = pi.schedule_id
         WHERE b.booking_status <> 'Cancelled'
         GROUP BY pi.package_id, YEAR(ps.start_date), MONTH(ps.start_date)
         ORDER BY travel_year DESC, pi.package_id ASC, travel_month ASC
@@ -156,15 +191,49 @@ try {
 
     $revRow = $pdo->query("
         SELECT
-            COALESCE(SUM(CASE WHEN payment_status = 'Received'   THEN amount_paid ELSE 0 END), 0) AS total_revenue,
-            COALESCE(SUM(CASE WHEN payment_status = 'Received'   THEN 1 ELSE 0 END), 0)           AS received_count,
-            COALESCE(SUM(CASE WHEN payment_status = 'Confirming' THEN 1 ELSE 0 END), 0)           AS confirming_count
-        FROM Payments
+            COALESCE(SUM(
+                CASE
+                    WHEN payment_status IN ('Received', 'Partially Refunded', 'Refunded')
+                        THEN GREATEST(amount_paid - refund_amount, 0)
+                    ELSE 0
+                END
+            ), 0) AS total_revenue,
+            COALESCE(SUM(
+                CASE
+                    WHEN payment_status IN ('Partially Refunded', 'Refunded')
+                        THEN refund_amount
+                    ELSE 0
+                END
+            ), 0) AS total_refunded,
+            COALESCE(SUM(
+                CASE
+                    WHEN payment_status IN ('Received', 'Partially Refunded', 'Refunded')
+                        THEN 1
+                    ELSE 0
+                END
+            ), 0) AS verified_count,
+            COALESCE(SUM(
+                CASE
+                    WHEN payment_status IN ('Partially Refunded', 'Refunded')
+                        THEN 1
+                    ELSE 0
+                END
+            ), 0) AS refunded_count,
+            COALESCE(SUM(
+                CASE
+                    WHEN payment_status = 'Confirming'
+                        THEN 1
+                    ELSE 0
+                END
+            ), 0) AS confirming_count
+        FROM payments
     ")->fetch();
 
     if ($revRow) {
         $totalRevenue           = (float) $revRow['total_revenue'];
-        $receivedPaymentCount   = (int) $revRow['received_count'];
+        $totalRefunded          = (float) $revRow['total_refunded'];
+        $verifiedPaymentCount   = (int) $revRow['verified_count'];
+        $refundedPaymentCount   = (int) $revRow['refunded_count'];
         $confirmingPaymentCount = (int) $revRow['confirming_count'];
     }
 
@@ -190,7 +259,7 @@ rsort($chartYears, SORT_NUMERIC);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=<?= filemtime(__DIR__ . '/css/admin.css') ?>">
 </head>
 <body>
 
@@ -319,31 +388,46 @@ rsort($chartYears, SORT_NUMERIC);
             <article class="overview-card">
                 <div class="overview-card-top">
                     <h2 class="overview-card-title">Bookings to follow up</h2>
-                    <p class="overview-card-desc">Review outstanding balances in Booking Management.</p>
+                    <p class="overview-card-desc">
+                        Review outstanding balances in Booking Management.
+                        <?php if ($overdueBookingCount > 0): ?>
+                            <?= htmlspecialchars(sprintf(' %d overdue.', $overdueBookingCount), ENT_QUOTES, 'UTF-8') ?>
+                        <?php endif; ?>
+                    </p>
 
                     <div class="overview-item-list">
                         <div class="overview-list-row">
                             <div>
                                 <strong class="overview-item-heading" id="ovBookingPkg">
-                                    <?= $nextBooking ? htmlspecialchars($nextBooking['package_title'], ENT_QUOTES, 'UTF-8') : 'No pending payments' ?>
+                                    <?= $nextBooking ? htmlspecialchars((string) $nextBooking['package_title'], ENT_QUOTES, 'UTF-8') : 'No pending balances' ?>
                                 </strong>
                                 <span class="overview-item-sub" id="ovBookingMeta">
                                     <?php if ($nextBooking): ?>
-                                        <?= htmlspecialchars(
-                                            formatCode('BKN', (int) $nextBooking['booking_id'])
-                                            . ' · '
-                                            . formatDateRange($nextBooking['start_date'], (int) $nextBooking['num_days']),
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
+                                        <?php
+                                            $bookingMeta = formatCode('BKN', (int) $nextBooking['booking_id'])
+                                                . ' · '
+                                                . formatDateRange((string) $nextBooking['start_date'], (int) $nextBooking['num_days']);
+                                            $dueLabel = formatShortDate($nextBooking['payment_deadline'] ?? null);
+                                            if ($dueLabel !== '') {
+                                                $bookingMeta .= ((int) $nextBooking['is_overdue'] === 1)
+                                                    ? " · Overdue ({$dueLabel})"
+                                                    : " · Due {$dueLabel}";
+                                            }
+                                        ?>
+                                        <?= htmlspecialchars($bookingMeta, ENT_QUOTES, 'UTF-8') ?>
                                     <?php else: ?>
                                         All current bookings are settled
                                     <?php endif; ?>
                                 </span>
                             </div>
                             <?php if ($nextBooking): ?>
-                                <span class="status-badge status-pending" id="ovBookingStatus">
-                                    <?= htmlspecialchars($nextBooking['booking_status'], ENT_QUOTES, 'UTF-8') ?>
+                                <?php
+                                    $bookingBadgeClass = ($nextBooking['booking_status'] === 'Confirmed')
+                                        ? 'status-confirmed'
+                                        : 'status-pending';
+                                ?>
+                                <span class="status-badge <?= $bookingBadgeClass ?>" id="ovBookingStatus">
+                                    <?= htmlspecialchars((string) $nextBooking['booking_status'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -475,19 +559,28 @@ rsort($chartYears, SORT_NUMERIC);
                 <h2 class="overview-card-title">Revenue Summary</h2>
 
                 <div class="revenue-summary-callout">
-                    <span class="kpi-eyebrow">TOTAL AGENCY REVENUE</span>
+                    <span class="kpi-eyebrow"><?= $totalRefunded > 0 ? 'NET AGENCY REVENUE' : 'TOTAL AGENCY REVENUE' ?></span>
                     <div class="revenue-amount-display" id="ovTotalRevenue">
                         <?= htmlspecialchars(formatPhp($totalRevenue), ENT_QUOTES, 'UTF-8') ?>
                     </div>
                     <p class="revenue-subtext" id="ovRevenueNote">
                         <?php
-                            if ($receivedPaymentCount === 0) {
+                            if ($verifiedPaymentCount === 0) {
                                 $revNote = 'No verified payments recorded yet.';
                             } else {
                                 $revNote = sprintf(
                                     'From %d verified %s received.',
-                                    $receivedPaymentCount,
-                                    $receivedPaymentCount === 1 ? 'payment' : 'payments'
+                                    $verifiedPaymentCount,
+                                    $verifiedPaymentCount === 1 ? 'payment' : 'payments'
+                                );
+                            }
+
+                            if ($refundedPaymentCount > 0) {
+                                $revNote .= sprintf(
+                                    ' Net after %s refunded (%d %s).',
+                                    formatPhp($totalRefunded),
+                                    $refundedPaymentCount,
+                                    $refundedPaymentCount === 1 ? 'payment' : 'payments'
                                 );
                             }
 
