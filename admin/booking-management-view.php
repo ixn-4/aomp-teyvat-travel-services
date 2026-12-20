@@ -9,6 +9,7 @@ if (empty($_SESSION['admin_id'])) {
 
 $admin_name = $_SESSION['display_name'] ?? 'Travel team';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/mail.php';
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -332,7 +333,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $formErrors[] = 'Cannot verify payments for a booking that is already ' . $lockedBooking['booking_status'] . '.';
                 } else {
                     $lockPayStmt = $pdo->prepare("
-                        SELECT payment_id, amount_paid, payment_status
+                        SELECT payment_id, payment_type, payment_option, reference_number, amount_paid, payment_status
                         FROM payments
                         WHERE payment_id = :payment_id AND booking_id = :booking_id
                         FOR UPDATE
@@ -438,17 +439,121 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $pdo->commit();
 
-                        $payCode      = formatPaymentCode($postPaymentId);
-                        $deadlineNote = ($newDeadline !== null)
+                        $payCode          = formatPaymentCode($postPaymentId);
+                        $bookingCode      = formatBookingCode($booking_id);
+                        $deadlineNote     = ($newDeadline !== null)
                             ? ' Balance deadline set to ' . formatDateTime($newDeadline) . '.'
                             : '';
 
-                        $_SESSION['booking_flash'] = [
-                            'type'    => 'success',
-                            'message' => $newStatus === 'Completed'
-                                ? "{$payCode} marked as Received. Booking is now fully paid and Completed."
-                                : "{$payCode} marked as Received. Booking status is Confirmed (remaining balance: " . formatPhp($newBalance) . ").{$deadlineNote}",
-                        ];
+                        $clientName       = (string) $booking['full_name'];
+                        $clientEmail      = (string) $booking['email'];
+                        $packageTitle     = (string) $booking['package_title'];
+                        $departureDisplay = formatSingleDate($lockedBooking['start_date'] ?? null);
+                        $returnDisplay    = computeReturnDate($lockedBooking['start_date'] ?? null, (int) $booking['num_days']);
+                        $payType          = trim((string) ($lockedPayment['payment_type'] ?? ''));
+                        $payOption        = trim((string) ($lockedPayment['payment_option'] ?? ''));
+                        $payRef           = trim((string) ($lockedPayment['reference_number'] ?? ''));
+                        $amountDisplay    = formatPhp($lockedPayment['amount_paid']);
+                        $balanceDisplay   = ($newStatus === 'Completed') ? 'Php 0' : formatPhp($newBalance);
+
+                        $activeDeadlineSql = ($newStatus === 'Completed')
+                            ? null
+                            : ($newDeadline ?? ($booking['payment_deadline'] ?? null));
+                        $deadlineDisplay   = ($activeDeadlineSql !== null && trim((string) $activeDeadlineSql) !== '')
+                            ? formatDateTime((string) $activeDeadlineSql)
+                            : '';
+
+                        $safeName     = htmlspecialchars($clientName, ENT_QUOTES, 'UTF-8');
+                        $safeBooking  = htmlspecialchars($bookingCode, ENT_QUOTES, 'UTF-8');
+                        $safePayCode  = htmlspecialchars($payCode, ENT_QUOTES, 'UTF-8');
+                        $safePackage  = htmlspecialchars($packageTitle, ENT_QUOTES, 'UTF-8');
+                        $safeDates    = htmlspecialchars("{$departureDisplay} to {$returnDisplay}", ENT_QUOTES, 'UTF-8');
+                        $safeType     = htmlspecialchars($payType !== '' ? $payType : '—', ENT_QUOTES, 'UTF-8');
+                        $safeOption   = htmlspecialchars($payOption !== '' ? $payOption : '—', ENT_QUOTES, 'UTF-8');
+                        $safeRef      = htmlspecialchars($payRef !== '' ? $payRef : '—', ENT_QUOTES, 'UTF-8');
+                        $safeAmount   = htmlspecialchars($amountDisplay, ENT_QUOTES, 'UTF-8');
+                        $safeBalance  = htmlspecialchars($balanceDisplay, ENT_QUOTES, 'UTF-8');
+                        $safeStatus   = htmlspecialchars($newStatus, ENT_QUOTES, 'UTF-8');
+
+                        $deadlineRowHtml = '';
+                        $deadlineLineTxt = '';
+                        $closingHtml     = '<p style="margin:0; font-size:13px; color:#16653E;"><strong>Your booking is now fully paid and Completed.</strong> We look forward to hosting your trip!</p>';
+                        $closingTxt      = "\nYour booking is now fully paid and Completed. We look forward to hosting your trip!\n";
+
+                        if ($newStatus !== 'Completed') {
+                            if ($deadlineDisplay !== '') {
+                                $safeDeadline    = htmlspecialchars($deadlineDisplay, ENT_QUOTES, 'UTF-8');
+                                $deadlineRowHtml = "<tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Balance Deadline</td><td style=\"padding:8px 14px; color:#B42318; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeDeadline}</td></tr>";
+                                $deadlineLineTxt = "Balance Deadline: {$deadlineDisplay}\n";
+                                $closingHtml     = "<p style=\"margin:0; font-size:13px; color:#475569;\">Please settle your remaining balance of <strong>{$safeBalance}</strong> on or before <strong>{$safeDeadline}</strong>.</p>";
+                                $closingTxt      = "\nPlease settle your remaining balance of {$balanceDisplay} on or before {$deadlineDisplay}.\n";
+                            } else {
+                                $closingHtml     = "<p style=\"margin:0; font-size:13px; color:#475569;\">Your remaining balance is <strong>{$safeBalance}</strong>. We will notify you of any upcoming payment reminders.</p>";
+                                $closingTxt      = "\nYour remaining balance is {$balanceDisplay}.\n";
+                            }
+                        }
+
+                        $bodyHtml = "
+                            <p style=\"margin:0 0 14px;\">Hi {$safeName},</p>
+                            <p style=\"margin:0 0 14px;\">We have verified and received your payment (<strong>{$safePayCode}</strong>) for booking <strong>{$safeBooking}</strong>. Here is your payment receipt:</p>
+                            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:0 0 16px; border:1px solid #E2E8F0; border-radius:6px; background-color:#F8FAFC; font-size:13px;\">
+                                <tr><td style=\"padding:8px 14px; color:#64748B; width:40%;\">Booking ID</td><td style=\"padding:8px 14px; color:#173B61; font-weight:700;\">{$safeBooking}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Payment ID</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safePayCode}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Package</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safePackage}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Travel Dates</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeDates}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Payment Type / Option</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeType} ({$safeOption})</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Reference No.</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeRef}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Amount Received</td><td style=\"padding:8px 14px; color:#16653E; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeAmount}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Remaining Balance</td><td style=\"padding:8px 14px; color:#173B61; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeBalance}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Booking Status</td><td style=\"padding:8px 14px; color:#1E293B; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeStatus}</td></tr>
+                                {$deadlineRowHtml}
+                            </table>
+                            {$closingHtml}
+                        ";
+
+                        $textBody = "Hi {$clientName},\n\n"
+                            . "We have verified and received your payment ({$payCode}) for booking {$bookingCode}.\n\n"
+                            . "Booking ID: {$bookingCode}\n"
+                            . "Payment ID: {$payCode}\n"
+                            . "Package: {$packageTitle}\n"
+                            . "Travel Dates: {$departureDisplay} to {$returnDisplay}\n"
+                            . "Payment Type / Option: " . ($payType !== '' ? $payType : '—') . " (" . ($payOption !== '' ? $payOption : '—') . ")\n"
+                            . "Reference No.: " . ($payRef !== '' ? $payRef : '—') . "\n"
+                            . "Amount Received: {$amountDisplay}\n"
+                            . "Remaining Balance: {$balanceDisplay}\n"
+                            . "Booking Status: {$newStatus}\n"
+                            . $deadlineLineTxt
+                            . $closingTxt;
+
+                        $htmlBody = buildTeyvatEmailHtml('PAYMENT RECEIPT', "Payment {$payCode} Received", $bodyHtml);
+                        $mailRes  = sendAgencyEmail(
+                            $clientEmail,
+                            $clientName,
+                            "Payment Receipt: {$payCode} for Booking {$bookingCode} - Teyvat Travel Services",
+                            $htmlBody,
+                            $textBody
+                        );
+
+                        $baseMsg = ($newStatus === 'Completed')
+                            ? "{$payCode} marked as Received. Booking is now fully paid and Completed."
+                            : "{$payCode} marked as Received. Booking status is Confirmed (remaining balance: {$balanceDisplay}).{$deadlineNote}";
+
+                        if ($mailRes['sent'] && $mailRes['mode'] === 'log') {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'success',
+                                'message' => "{$baseMsg} (Receipt logged to logs/mail.log.)",
+                            ];
+                        } elseif ($mailRes['sent']) {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'success',
+                                'message' => "{$baseMsg} Receipt emailed to {$clientEmail}.",
+                            ];
+                        } else {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'warning',
+                                'message' => "{$baseMsg} However, the receipt email could not be sent: {$mailRes['error']}",
+                            ];
+                        }
 
                         header("Location: booking-management-view.php?id={$booking_id}");
                         exit;
@@ -588,10 +693,80 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $refundNote = " {$receivedCount} Received {$recNoun} (" . formatPhp($receivedTotal) . ") kept for refund review — {$policy['note']}";
                         }
 
-                        $_SESSION['booking_flash'] = [
-                            'type'    => 'success',
-                            'message' => "Booking {$bookingCode} cancelled.{$payNote} {$released} schedule {$slotNoun} released.{$refundNote}",
-                        ];
+                        $clientName       = (string) $booking['full_name'];
+                        $clientEmail      = (string) $booking['email'];
+                        $packageTitle     = (string) $booking['package_title'];
+                        $departureDisplay = formatSingleDate($lockedBooking['start_date'] ?? null);
+                        $returnDisplay    = computeReturnDate($lockedBooking['start_date'] ?? null, (int) $booking['num_days']);
+
+                        $safeName    = htmlspecialchars($clientName, ENT_QUOTES, 'UTF-8');
+                        $safeBooking = htmlspecialchars($bookingCode, ENT_QUOTES, 'UTF-8');
+                        $safePackage = htmlspecialchars($packageTitle, ENT_QUOTES, 'UTF-8');
+                        $safeDates   = htmlspecialchars("{$departureDisplay} to {$returnDisplay}", ENT_QUOTES, 'UTF-8');
+
+                        if ($receivedCount > 0) {
+                            $recTotalDisplay = formatPhp($receivedTotal);
+                            $safeRecTotal    = htmlspecialchars($recTotalDisplay, ENT_QUOTES, 'UTF-8');
+                            $safePolicyNote  = htmlspecialchars(ucfirst($policy['note']), ENT_QUOTES, 'UTF-8');
+                            $refundEmailHtml = "<div style=\"margin:0 0 14px; padding:12px 14px; background-color:#FFF6DD; border-left:4px solid #D97706; border-radius:4px; font-size:13px; color:#7A5200;\"><strong>Refund Review:</strong> Your verified payments totaling <strong>{$safeRecTotal}</strong> are being reviewed for refund processing. {$safePolicyNote}</div>";
+                            $refundEmailTxt  = "\nRefund Review:\nYour verified payments totaling {$recTotalDisplay} are being reviewed for refund processing. " . ucfirst($policy['note']) . "\n";
+                        } else {
+                            $unverifiedLine  = ($cancelledPayments > 0)
+                                ? ' Any unverified payment submissions have been marked as Cancelled.'
+                                : '';
+                            $refundEmailHtml = "<p style=\"margin:0 0 14px; font-size:13px; color:#475569;\">No verified payments were received for this booking, so no refund is due.{$unverifiedLine}</p>";
+                            $refundEmailTxt  = "\nNo verified payments were received for this booking, so no refund is due.{$unverifiedLine}\n";
+                        }
+
+                        $bodyHtml = "
+                            <p style=\"margin:0 0 14px;\">Hi {$safeName},</p>
+                            <p style=\"margin:0 0 14px;\">This email confirms that your booking <strong>{$safeBooking}</strong> has been <strong>cancelled</strong> and your reserved travel slots have been released.</p>
+                            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:0 0 16px; border:1px solid #E2E8F0; border-radius:6px; background-color:#F8FAFC; font-size:13px;\">
+                                <tr><td style=\"padding:8px 14px; color:#64748B; width:40%;\">Booking ID</td><td style=\"padding:8px 14px; color:#173B61; font-weight:700;\">{$safeBooking}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Package</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safePackage}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Travel Dates</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeDates}</td></tr>
+                                <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Booking Status</td><td style=\"padding:8px 14px; color:#B42318; font-weight:700; border-top:1px solid #E2E8F0;\">Cancelled</td></tr>
+                            </table>
+                            {$refundEmailHtml}
+                            <p style=\"margin:0; font-size:13px; color:#475569;\">If you have any questions or would like to rebook for another date, simply reply to this email.</p>
+                        ";
+
+                        $textBody = "Hi {$clientName},\n\n"
+                            . "This email confirms that your booking {$bookingCode} has been cancelled and your reserved travel slots have been released.\n\n"
+                            . "Booking ID: {$bookingCode}\n"
+                            . "Package: {$packageTitle}\n"
+                            . "Travel Dates: {$departureDisplay} to {$returnDisplay}\n"
+                            . "Booking Status: Cancelled\n"
+                            . $refundEmailTxt
+                            . "\nIf you have any questions or would like to rebook for another date, simply reply to this email.\n";
+
+                        $htmlBody = buildTeyvatEmailHtml('BOOKING CANCELLATION', "Booking {$bookingCode} Cancelled", $bodyHtml);
+                        $mailRes  = sendAgencyEmail(
+                            $clientEmail,
+                            $clientName,
+                            "Booking Cancelled: {$bookingCode} ({$packageTitle}) - Teyvat Travel Services",
+                            $htmlBody,
+                            $textBody
+                        );
+
+                        $baseMsg = "Booking {$bookingCode} cancelled.{$payNote} {$released} schedule {$slotNoun} released.{$refundNote}";
+
+                        if ($mailRes['sent'] && $mailRes['mode'] === 'log') {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'success',
+                                'message' => "{$baseMsg} (Cancellation email logged to logs/mail.log.)",
+                            ];
+                        } elseif ($mailRes['sent']) {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'success',
+                                'message' => "{$baseMsg} Cancellation notice emailed to {$clientEmail}.",
+                            ];
+                        } else {
+                            $_SESSION['booking_flash'] = [
+                                'type'    => 'warning',
+                                'message' => "{$baseMsg} However, the cancellation email could not be sent: {$mailRes['error']}",
+                            ];
+                        }
 
                         header("Location: booking-management-view.php?id={$booking_id}");
                         exit;
@@ -744,7 +919,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $formErrors[] = 'Cancel the booking first before recording a refund.';
                     } else {
                         $lockPayStmt = $pdo->prepare("
-                            SELECT payment_id, amount_paid, payment_status
+                            SELECT payment_id, payment_option, amount_paid, payment_status
                             FROM payments
                             WHERE payment_id = :payment_id AND booking_id = :booking_id
                             FOR UPDATE
@@ -808,14 +983,105 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                 $pdo->commit();
 
-                                $payCode = formatPaymentCode($postPaymentId);
-                                $message = ($newPayStatus === 'Refunded')
-                                    ? "{$payCode} marked as Refunded (Ref: {$refundRef}; " . formatPhp($refundFormatted) . " refunded in full)."
-                                    : "{$payCode} marked as Partially Refunded (Ref: {$refundRef}; " . formatPhp($refundFormatted) . " refunded, net retained: " . formatPhp($retainedCents / 100) . ").";
-                                $_SESSION['booking_flash'] = [
-                                    'type'    => 'success',
-                                    'message' => $message,
-                                ];
+                                $payCode         = formatPaymentCode($postPaymentId);
+                                $bookingCode     = formatBookingCode($booking_id);
+                                $refundDisplay   = formatPhp($refundFormatted);
+                                $originalDisplay = formatPhp($lockedPayment['amount_paid']);
+                                $retainedDisplay = formatPhp($retainedCents / 100);
+                                $refundedAtDisp  = formatDateTime($refundedAtSql);
+                                $payOption       = trim((string) ($lockedPayment['payment_option'] ?? ''));
+
+                                $clientName      = (string) $booking['full_name'];
+                                $clientEmail     = (string) $booking['email'];
+                                $packageTitle    = (string) $booking['package_title'];
+
+                                $safeName     = htmlspecialchars($clientName, ENT_QUOTES, 'UTF-8');
+                                $safeBooking  = htmlspecialchars($bookingCode, ENT_QUOTES, 'UTF-8');
+                                $safePayCode  = htmlspecialchars($payCode, ENT_QUOTES, 'UTF-8');
+                                $safePackage  = htmlspecialchars($packageTitle, ENT_QUOTES, 'UTF-8');
+                                $safeRef      = htmlspecialchars($refundRef, ENT_QUOTES, 'UTF-8');
+                                $safeDate     = htmlspecialchars($refundedAtDisp, ENT_QUOTES, 'UTF-8');
+                                $safeStatus   = htmlspecialchars($newPayStatus, ENT_QUOTES, 'UTF-8');
+                                $safeOriginal = htmlspecialchars($originalDisplay, ENT_QUOTES, 'UTF-8');
+                                $safeRefund   = htmlspecialchars($refundDisplay, ENT_QUOTES, 'UTF-8');
+                                $safeRetained = htmlspecialchars($retainedDisplay, ENT_QUOTES, 'UTF-8');
+                                $safeOption   = htmlspecialchars($payOption !== '' ? $payOption : '—', ENT_QUOTES, 'UTF-8');
+
+                                $retainedRowHtml = '';
+                                $retainedLineTxt = '';
+                                if ($newPayStatus === 'Partially Refunded') {
+                                    $retainedRowHtml = "<tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Cancellation Fee / Retained</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeRetained}</td></tr>";
+                                    $retainedLineTxt = "Cancellation Fee / Retained: {$retainedDisplay}\n";
+                                }
+
+                                $reasonHtml = $refundReason !== ''
+                                    ? '<p style="margin:14px 0 6px; font-size:13px; color:#173B61;"><strong>Notes from our team:</strong></p>'
+                                        . '<div style="margin:0 0 14px; padding:12px 14px; background-color:#F8FAFC; border-left:4px solid #173B61; border-radius:4px;">'
+                                        . nl2br(htmlspecialchars($refundReason, ENT_QUOTES, 'UTF-8'), false)
+                                        . '</div>'
+                                    : '';
+
+                                $bodyHtml = "
+                                    <p style=\"margin:0 0 14px;\">Hi {$safeName},</p>
+                                    <p style=\"margin:0 0 14px;\">A refund has been recorded for payment <strong>{$safePayCode}</strong> on cancelled booking <strong>{$safeBooking}</strong>. Here is your refund summary:</p>
+                                    <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:0 0 16px; border:1px solid #E2E8F0; border-radius:6px; background-color:#F8FAFC; font-size:13px;\">
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; width:42%;\">Refund Reference No.</td><td style=\"padding:8px 14px; color:#173B61; font-weight:700;\">{$safeRef}</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Booking ID</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeBooking}</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Payment ID</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safePayCode} ({$safeOption})</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Package</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safePackage}</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Original Payment</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeOriginal}</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Refund Amount</td><td style=\"padding:8px 14px; color:#16653E; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeRefund}</td></tr>
+                                        {$retainedRowHtml}
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Payment Status</td><td style=\"padding:8px 14px; color:#1E293B; font-weight:700; border-top:1px solid #E2E8F0;\">{$safeStatus}</td></tr>
+                                        <tr><td style=\"padding:8px 14px; color:#64748B; border-top:1px solid #E2E8F0;\">Date Recorded</td><td style=\"padding:8px 14px; color:#1E293B; border-top:1px solid #E2E8F0;\">{$safeDate}</td></tr>
+                                    </table>
+                                    {$reasonHtml}
+                                    <p style=\"margin:0; font-size:13px; color:#475569;\">Please allow <strong>7–14 business days</strong> for the refunded amount to reflect in your account. Reply to this email if you need any assistance.</p>
+                                ";
+
+                                $textBody = "Hi {$clientName},\n\n"
+                                    . "A refund has been recorded for payment {$payCode} on cancelled booking {$bookingCode}.\n\n"
+                                    . "Refund Reference No.: {$refundRef}\n"
+                                    . "Booking ID: {$bookingCode}\n"
+                                    . "Payment ID: {$payCode} (" . ($payOption !== '' ? $payOption : '—') . ")\n"
+                                    . "Package: {$packageTitle}\n"
+                                    . "Original Payment: {$originalDisplay}\n"
+                                    . "Refund Amount: {$refundDisplay}\n"
+                                    . $retainedLineTxt
+                                    . "Payment Status: {$newPayStatus}\n"
+                                    . "Date Recorded: {$refundedAtDisp}\n"
+                                    . ($refundReason !== '' ? "\nNotes from our team:\n{$refundReason}\n" : '')
+                                    . "\nPlease allow 7–14 business days for the refunded amount to reflect in your account. Reply to this email if you need any assistance.\n";
+
+                                $htmlBody = buildTeyvatEmailHtml('REFUND RECEIPT', "Refund Recorded ({$refundRef})", $bodyHtml);
+                                $mailRes  = sendAgencyEmail(
+                                    $clientEmail,
+                                    $clientName,
+                                    "Refund Receipt: {$refundRef} for Booking {$bookingCode} - Teyvat Travel Services",
+                                    $htmlBody,
+                                    $textBody
+                                );
+
+                                $baseMsg = ($newPayStatus === 'Refunded')
+                                    ? "{$payCode} marked as Refunded (Ref: {$refundRef}; {$refundDisplay} refunded in full)."
+                                    : "{$payCode} marked as Partially Refunded (Ref: {$refundRef}; {$refundDisplay} refunded, net retained: {$retainedDisplay}).";
+
+                                if ($mailRes['sent'] && $mailRes['mode'] === 'log') {
+                                    $_SESSION['booking_flash'] = [
+                                        'type'    => 'success',
+                                        'message' => "{$baseMsg} (Receipt logged to logs/mail.log.)",
+                                    ];
+                                } elseif ($mailRes['sent']) {
+                                    $_SESSION['booking_flash'] = [
+                                        'type'    => 'success',
+                                        'message' => "{$baseMsg} Refund receipt emailed to {$clientEmail}.",
+                                    ];
+                                } else {
+                                    $_SESSION['booking_flash'] = [
+                                        'type'    => 'warning',
+                                        'message' => "{$baseMsg} However, the refund receipt email could not be sent: {$mailRes['error']}",
+                                    ];
+                                }
 
                                 header("Location: booking-management-view.php?id={$booking_id}");
                                 exit;
@@ -1448,6 +1714,11 @@ if ($notFound && $loadError === '') {
             border-radius: 6px;
             cursor: default;
         }
+        .booking-alert-warning {
+            background: #FFF6DD;
+            border: 1px solid #F3D172;
+            color: #7A5200;
+        }
 
         [hidden] {
             display: none !important;
@@ -1530,7 +1801,13 @@ if ($notFound && $loadError === '') {
                 </div>
 
                 <?php if ($flash): ?>
-                    <?php $flashClass = ($flash['type'] ?? '') === 'error' ? 'booking-alert-error' : 'booking-alert-success'; ?>
+                    <?php
+                        $flashClass = match ($flash['type'] ?? '') {
+                            'error'   => 'booking-alert-error',
+                            'warning' => 'booking-alert-warning',
+                            default   => 'booking-alert-success',
+                        };
+                    ?>
                     <div class="booking-alert <?= $flashClass ?>" role="alert">
                         <?= htmlspecialchars((string) ($flash['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                     </div>

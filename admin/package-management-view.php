@@ -465,7 +465,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $bookedSlots   = $existingRow ? (int) $existingRow['booked_slots'] : 0;
                 $inquiryCount  = $existingRow ? (int) $existingRow['inquiry_count'] : 0;
 
-                // Skip completely blank new or unlocked rows
                 if ($startDate === '' && $rawMaxSlots === '') {
                     if ($inquiryCount > 0) {
                         $formErrors[] = 'A schedule linked to existing inquiries cannot be left blank.';
@@ -641,7 +640,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 try {
                     $pdo->beginTransaction();
 
-                    // 1. Insert or update the parent Packages row (never overwrites is_featured here)
                     if ($validatedPkg['is_create']) {
                         $stmt = $pdo->prepare("
                             INSERT INTO Packages (
@@ -720,7 +718,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // 2. Sync Package_Schedules in place (locks existing rows so booked_slots stays accurate)
                     $keptSchedIds  = [];
                     $lockSchedStmt = $pdo->prepare("
                         SELECT booked_slots
@@ -785,7 +782,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // 3. Sync Itineraries
                     $keptItinIds = [];
                     $updItinStmt = $pdo->prepare("
                         UPDATE Itineraries
@@ -841,7 +837,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // 4. Sync Package_Inclusions ('inclusion' and 'exclusion' scoped separately)
                     $updIncStmt = $pdo->prepare("
                         UPDATE Package_Inclusions
                         SET description = :description
@@ -892,7 +887,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // 5. Sync Package_Checklist
                     $keptChkIds = [];
                     $updChkStmt = $pdo->prepare("
                         UPDATE Package_Checklist
@@ -965,7 +959,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $formErrors[] = 'Could not save package changes. Please try again.';
                     }
 
-                    // Restore submitted text values while reverting itinerary image previews to DB paths
                     $pkgData['destination_id']        = $destinationId;
                     $pkgData['package_title']         = $packageTitle;
                     $pkgData['description']           = $description;
@@ -1077,7 +1070,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo->beginTransaction();
 
-                // 1. Lock the package row before checking linked inquiries
                 $stmt = $pdo->prepare("
                     SELECT package_title, image_path
                     FROM Packages
@@ -1091,7 +1083,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->rollBack();
                     $formErrors[] = 'Package not found or already deleted.';
                 } else {
-                    // 2. Re-check linked inquiries on the server (never trust JS alone)
                     $inqStmt = $pdo->prepare("
                         SELECT COUNT(*)
                         FROM Package_Inquiries
@@ -1106,7 +1097,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $noun         = $liveInquiryCount === 1 ? 'inquiry' : 'inquiries';
                         $formErrors[] = "Cannot delete this package because it is linked to {$liveInquiryCount} existing {$noun}. Set its status to Archived instead.";
                     } else {
-                        // 3. Gather uploaded image paths to delete after commit
                         $pkgImgPath = (string) ($pkgToDelete['image_path'] ?? '');
                         if (str_starts_with($pkgImgPath, '../assets/images/uploads/')) {
                             $filesToDelete[] = $pkgImgPath;
@@ -1125,7 +1115,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                         }
 
-                        // 4. Delete package (child tables cascade automatically)
                         $delStmt = $pdo->prepare("
                             DELETE FROM Packages
                             WHERE package_id = :package_id
@@ -1134,7 +1123,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $pdo->commit();
 
-                        // 5. Remove files only after DB commit succeeds
                         if (!empty($filesToDelete)) {
                             cleanupUploadedFiles($filesToDelete);
                         }

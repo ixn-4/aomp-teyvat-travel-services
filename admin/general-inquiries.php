@@ -1,6 +1,75 @@
 <?php
+declare(strict_types=1);
 session_start();
-$admin_name = $_SESSION['user_name'] ?? 'Travel team';
+
+if (empty($_SESSION['admin_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$admin_name = $_SESSION['display_name'] ?? 'Travel team';
+require_once __DIR__ . '/../config/db.php';
+
+$flash = null;
+if (isset($_SESSION['gen_inquiry_flash']) && is_array($_SESSION['gen_inquiry_flash'])) {
+    $flash = $_SESSION['gen_inquiry_flash'];
+    unset($_SESSION['gen_inquiry_flash']);
+}
+
+function formatInquiryCode(int $inquiryId): string
+{
+    return 'INQ' . str_pad((string) $inquiryId, 3, '0', STR_PAD_LEFT);
+}
+
+function truncateInquiryPreview(?string $text, int $maxLen = 74): string
+{
+    $trimmed = trim((string) $text);
+    if ($trimmed === '') {
+        return '—';
+    }
+
+    $clean = preg_replace('/\s+/', ' ', $trimmed) ?? $trimmed;
+    if (mb_strlen($clean, 'UTF-8') <= $maxLen) {
+        return $clean;
+    }
+
+    return rtrim(mb_substr($clean, 0, $maxLen, 'UTF-8')) . '...';
+}
+
+function generalInquiryStatusBadgeClass(string $status): string
+{
+    return ($status === 'Answered') ? 'status-confirmed' : 'status-pending';
+}
+
+$inquiries = [];
+$loadError = '';
+
+try {
+    $stmt = $pdo->query("
+        SELECT
+            gi.general_inquiry_id,
+            gi.message,
+            gi.status,
+            gi.created_at,
+            c.full_name,
+            c.email
+        FROM general_inquiries gi
+        JOIN clients c ON c.client_id = gi.client_id
+        WHERE gi.status IN ('Pending', 'Answered', 'Closed')
+        ORDER BY
+            CASE gi.status
+                WHEN 'Pending'  THEN 1
+                WHEN 'Answered' THEN 2
+                ELSE 3
+            END ASC,
+            gi.created_at DESC,
+            gi.general_inquiry_id DESC
+    ");
+    $inquiries = $stmt->fetchAll();
+} catch (PDOException $e) {
+    error_log('General inquiries list query failed: ' . $e->getMessage());
+    $loadError = 'Could not load general inquiries right now. Please try again.';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,7 +82,7 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=<?= filemtime(__DIR__ . '/css/admin.css') ?>">
     <style>
         .page-btn {
             cursor: pointer;
@@ -34,6 +103,46 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
+        }
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .inquiry-alert {
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .inquiry-alert-success {
+            background: #E6F7EE;
+            border: 1px solid #B7E4CC;
+            color: #16653E;
+        }
+        .inquiry-alert-error {
+            background: #FDECEA;
+            border: 1px solid #F4C7C3;
+            color: #7A2323;
+        }
+        .admin-table tbody tr.stripe-odd {
+            background-color: #FFFFFF;
+        }
+        .admin-table tbody tr.stripe-even {
+            background-color: #F9FBFD;
+        }
+        .admin-table tbody tr:not(.empty-filler-row):hover {
+            background-color: #F3F8FC;
+        }
+        .empty-inquiries-cell {
+            text-align: center;
+            color: #547B99;
+            padding: 28px 20px !important;
+            font-size: 0.88rem;
+            background-color: #FFFFFF;
+        }
+        [hidden] {
+            display: none !important;
         }
     </style>
 </head>
@@ -85,25 +194,33 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
             <p class="admin-page-subtitle">Review client questions, send timely responses, and guide every traveler with confidence.</p>
         </div>
 
+        <?php if ($flash): ?>
+            <?php $flashClass = ($flash['type'] ?? '') === 'error' ? 'inquiry-alert-error' : 'inquiry-alert-success'; ?>
+            <div class="inquiry-alert <?= $flashClass ?>" role="alert">
+                <?= htmlspecialchars((string) ($flash['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
         <!-- Status Filter Tabs -->
         <div class="status-tabs" id="statusTabs">
             <button type="button" class="status-tab active" data-status="all">All Inquiries</button>
             <button type="button" class="status-tab" data-status="pending">Pending</button>
             <button type="button" class="status-tab" data-status="answered">Answered</button>
+            <button type="button" class="status-tab" data-status="closed">Closed</button>
         </div>
 
         <!-- Search Toolbar -->
         <div class="toolbar-row">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search by client name or inquire id">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by inquiry ID, client name, email, or message">
         </div>
 
         <!-- Inquiries Table Card -->
-        <section class="table-card">
+        <section class="table-card" aria-label="General Inquiries List">
             <div class="table-responsive">
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th>Inquire ID</th>
+                            <th>Inquiry ID</th>
                             <th>Client Name</th>
                             <th>Inquiry</th>
                             <th>Status</th>
@@ -111,20 +228,70 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
                         </tr>
                     </thead>
                     <tbody id="inquiriesBody">
-                        <tr class="empty-filler-row"><td colspan="5"></td></tr>
+                        <?php if ($loadError !== ''): ?>
+                            <tr>
+                                <td colspan="5" class="empty-inquiries-cell">
+                                    <?= htmlspecialchars($loadError, ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                            </tr>
+                        <?php elseif (empty($inquiries)): ?>
+                            <tr>
+                                <td colspan="5" class="empty-inquiries-cell">
+                                    No general inquiries have been recorded yet.
+                                </td>
+                            </tr>
+                            <?php for ($i = 0; $i < 7; $i++): ?>
+                                <tr class="empty-filler-row"><td colspan="5"></td></tr>
+                            <?php endfor; ?>
+                        <?php else: ?>
+                            <?php foreach ($inquiries as $row): ?>
+                                <?php
+                                    $inquiryId   = (int) $row['general_inquiry_id'];
+                                    $inquiryCode = formatInquiryCode($inquiryId);
+                                    $clientName  = (string) $row['full_name'];
+                                    $clientEmail = (string) $row['email'];
+                                    $messageText = (string) ($row['message'] ?? '');
+                                    $preview     = truncateInquiryPreview($messageText);
+                                    $statusLabel = (string) $row['status'];
+                                    $statusKey   = strtolower($statusLabel);
+                                    $badgeClass  = generalInquiryStatusBadgeClass($statusLabel);
+                                    $searchKey   = mb_strtolower($inquiryCode . ' ' . $clientName . ' ' . $clientEmail . ' ' . $messageText, 'UTF-8');
+                                ?>
+                                <tr
+                                    class="inquiry-row"
+                                    data-search="<?= htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-status="<?= htmlspecialchars($statusKey, ENT_QUOTES, 'UTF-8') ?>"
+                                >
+                                    <td class="client-name"><?= htmlspecialchars($inquiryCode, ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($clientName, ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td>
+                                        <div class="inquiry-preview"><?= htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') ?></div>
+                                    </td>
+                                    <td class="status-cell">
+                                        <span class="status-badge <?= htmlspecialchars($badgeClass, ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                    </td>
+                                    <td class="action-cell">
+                                        <a href="general-inquiries-view.php?id=<?= $inquiryId ?>" class="btn-review">View</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+
+                            <tr id="emptyInquiriesRow" hidden>
+                                <td colspan="5" class="empty-inquiries-cell">
+                                    No inquiries match your current filter or search.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
 
             <!-- Table Footer & Pagination -->
             <div class="table-footer">
-                <span class="showing-text" id="showingText">Showing 1 of 1 inquiry</span>
-
-                <div class="pagination-controls" id="pagination-controls">
-                    <button type="button" class="page-btn" onclick="goPrevPage()">Previous</button>
-                    <button type="button" class="page-number-btn" onclick="changePage(1)">1</button>
-                    <button type="button" class="page-btn" onclick="goNextPage()">Next</button>
-                </div>
+                <span class="showing-text" id="showingText">Showing page 1 of 1</span>
+                <div class="pagination-controls" id="pagination-controls"></div>
             </div>
         </section>
 
@@ -145,226 +312,123 @@ $admin_name = $_SESSION['user_name'] ?? 'Travel team';
         inquiryNavBtn.setAttribute('aria-expanded', 'false');
     });
 
-    function escapeHTML(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function formatInquiryCode(item) {
-        if (item.inquiryCode) return String(item.inquiryCode);
-        const num = Number(item.id) || 1;
-        return 'INQ' + String(num).padStart(3, '0');
-    }
-
-    function truncatePreview(text, maxLen = 74) {
-        const clean = String(text ?? '').trim();
-        if (clean.length <= maxLen) return clean;
-        return clean.slice(0, maxLen).trimEnd() + '....';
-    }
-
     const ROWS_PER_PAGE = 8;
     let currentPage = 1;
     let activeStatus = 'all';
-    let lastTotalPages = 1;
 
-    const tabs = document.querySelectorAll('.status-tab');
+    const tbody = document.getElementById('inquiriesBody');
+    const dataRows = Array.from(document.querySelectorAll('#inquiriesBody .inquiry-row'));
+    const emptyRow = document.getElementById('emptyInquiriesRow');
+    const tabs = document.querySelectorAll('#statusTabs .status-tab');
     const searchInput = document.getElementById('searchInput');
     const showingText = document.getElementById('showingText');
-    const tbody = document.getElementById('inquiriesBody');
+    const paginationEl = document.getElementById('pagination-controls');
 
-    const defaultInquiries = [
-        {
-            id: 1,
-            inquiryCode: 'INQ001',
-            name: 'Rimuru Tempest',
-            email: 'rimurutempest@gmail.com',
-            phoneNumber: '',
-            message: 'Hi! Do you offer private airport transfers and kid-friendly tour options for a 3-day trip to Mondstadt this December?',
-            status: 'pending',
-            reply: ''
-        },
-        {
-            id: 2,
-            inquiryCode: 'INQ002',
-            name: 'Veldora Tempest',
-            email: 'veldoratempest@gmail.com',
-            phoneNumber: '+63 911 6767 988',
-            message: "Hello! We're a group of 3 planning a 4-day trip to Inazuma this December and wanted to ask if inter-island ferry passes, guided shrine tours, and hotel accommodations are included in your package.",
-            status: 'pending',
-            reply: ''
-        }
-    ];
-
-    function getInquiries() {
-        let saved = null;
-        try {
-            saved = JSON.parse(localStorage.getItem('generalInquiries'));
-        } catch (err) {
-            saved = null;
-        }
-
-        if (!Array.isArray(saved)) {
-            saved = [...defaultInquiries];
-            localStorage.setItem('generalInquiries', JSON.stringify(saved));
-        } else {
-            defaultInquiries.forEach(def => {
-                const existingIndex = saved.findIndex(item => Number(item.id) === Number(def.id));
-                if (existingIndex === -1) {
-                    saved.push({ ...def });
-                } else {
-                    saved[existingIndex] = {
-                        ...def,
-                        ...saved[existingIndex],
-                        inquiryCode: saved[existingIndex].inquiryCode || def.inquiryCode
-                    };
-                }
+    function makePageBtn(label, targetPage, { active = false, disabled = false } = {}) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        btn.className = active ? 'page-number-btn' : 'page-btn';
+        btn.disabled = disabled;
+        if (active) {
+            btn.setAttribute('aria-current', 'page');
+        } else if (!disabled) {
+            btn.addEventListener('click', () => {
+                currentPage = targetPage;
+                renderTable();
             });
-            localStorage.setItem('generalInquiries', JSON.stringify(saved));
         }
-        return saved;
+        return btn;
+    }
+
+    function appendFillerRows(count, startIndex) {
+        for (let i = 0; i < count; i++) {
+            const tr = document.createElement('tr');
+            tr.className = 'empty-filler-row ' + (((startIndex + i) % 2 === 0) ? 'stripe-odd' : 'stripe-even');
+            const td = document.createElement('td');
+            td.colSpan = 5;
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+        }
+    }
+
+    function renderPaginationButtons(totalPages) {
+        paginationEl.innerHTML = '';
+        paginationEl.appendChild(makePageBtn('Previous', currentPage - 1, { disabled: currentPage <= 1 }));
+
+        for (let page = 1; page <= totalPages; page++) {
+            paginationEl.appendChild(makePageBtn(String(page), page, { active: page === currentPage }));
+        }
+
+        paginationEl.appendChild(makePageBtn('Next', currentPage + 1, { disabled: currentPage >= totalPages }));
     }
 
     function renderTable() {
-        const allInquiries = getInquiries();
-        const query = searchInput.value.trim().toLowerCase();
+        if (dataRows.length === 0) {
+            showingText.textContent = 'Showing 0 inquiries';
+            renderPaginationButtons(1);
+            return;
+        }
 
-        const filteredInquiries = allInquiries
-            .filter(item => {
-                const itemStatus = (item.status || 'pending').toLowerCase();
-                if (itemStatus === 'closed') return false;
+        tbody.querySelectorAll('.empty-filler-row').forEach((row) => row.remove());
 
-                const statusMatch = activeStatus === 'all' || itemStatus === activeStatus;
-                const code = formatInquiryCode(item).toLowerCase();
-                const textMatch = !query ||
-                    code.includes(query) ||
-                    (item.name || '').toLowerCase().includes(query);
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        const filtered = dataRows.filter((row) => {
+            const matchesStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
+            const matchesSearch = !query || (row.dataset.search || '').includes(query);
+            return matchesStatus && matchesSearch;
+        });
 
-                return statusMatch && textMatch;
-            })
-            .sort((a, b) => Number(a.id) - Number(b.id));
-
-        const totalItems = filteredInquiries.length;
-        const totalPages = Math.max(1, Math.ceil(totalItems / ROWS_PER_PAGE));
-        lastTotalPages = totalPages;
-
+        const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
 
-        const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-        const pageItems = filteredInquiries.slice(startIndex, startIndex + ROWS_PER_PAGE);
-
-        tbody.innerHTML = '';
-
-        pageItems.forEach(item => {
-            const code = formatInquiryCode(item);
-            const statusKey = (item.status || 'pending').toLowerCase();
-            const safeStatusClass = statusKey === 'answered' ? 'status-confirmed' : 'status-pending';
-            const statusLabel = statusKey.charAt(0).toUpperCase() + statusKey.slice(1);
-
-            const tr = document.createElement('tr');
-            tr.className = 'inquiry-row';
-
-            tr.innerHTML = `
-                <td class="client-name">${escapeHTML(code)}</td>
-                <td>${escapeHTML(item.name)}</td>
-                <td>
-                    <div class="inquiry-preview">${escapeHTML(truncatePreview(item.message))}</div>
-                </td>
-                <td class="status-cell">
-                    <span class="status-badge ${safeStatusClass}">${escapeHTML(statusLabel)}</span>
-                </td>
-                <td class="action-cell">
-                    <a href="general-inquiries-view.php?id=${encodeURIComponent(item.id)}" class="btn-review">View</a>
-                </td>
-            `;
-            tbody.appendChild(tr);
+        dataRows.forEach((row) => {
+            row.hidden = true;
+            row.classList.remove('stripe-odd', 'stripe-even');
         });
 
-        const neededFillers = ROWS_PER_PAGE - pageItems.length;
-        for (let i = 0; i < neededFillers; i++) {
-            const fillerTr = document.createElement('tr');
-            fillerTr.className = 'empty-filler-row';
-            fillerTr.innerHTML = `<td colspan="5"></td>`;
-            tbody.appendChild(fillerTr);
-        }
+        if (filtered.length === 0) {
+            if (emptyRow) emptyRow.hidden = false;
+            appendFillerRows(ROWS_PER_PAGE - 1, 1);
+            showingText.textContent = 'Showing 0 matching inquiries';
+        } else {
+            if (emptyRow) emptyRow.hidden = true;
+            const start = (currentPage - 1) * ROWS_PER_PAGE;
+            const slice = filtered.slice(start, start + ROWS_PER_PAGE);
 
-        if (showingText) {
-            showingText.textContent = `Showing ${currentPage} of ${totalPages} ${totalPages === 1 ? 'inquiry' : 'inquiries'}`;
+            slice.forEach((row, idx) => {
+                row.hidden = false;
+                row.classList.add(idx % 2 === 0 ? 'stripe-odd' : 'stripe-even');
+            });
+
+            appendFillerRows(Math.max(0, ROWS_PER_PAGE - slice.length), slice.length);
+
+            const noun = filtered.length === 1 ? 'inquiry' : 'inquiries';
+            showingText.textContent = `Showing page ${currentPage} of ${totalPages} (${filtered.length} ${noun})`;
         }
 
         renderPaginationButtons(totalPages);
     }
 
-    function renderPaginationButtons(totalPages) {
-        const controls = document.getElementById('pagination-controls');
-        if (!controls) return;
-
-        let html = `
-            <button type="button" class="page-btn" onclick="goPrevPage()">
-                Previous
-            </button>
-        `;
-
-        for (let page = 1; page <= totalPages; page++) {
-            if (page === currentPage) {
-                html += `<button type="button" class="page-number-btn" onclick="changePage(${page})">${page}</button>`;
-            } else {
-                html += `
-                    <button type="button" class="page-btn" onclick="changePage(${page})">
-                        ${page}
-                    </button>
-                `;
-            }
-        }
-
-        html += `
-            <button type="button" class="page-btn" onclick="goNextPage()">
-                Next
-            </button>
-        `;
-
-        controls.innerHTML = html;
-    }
-
-    function changePage(newPage) {
-        currentPage = Math.min(Math.max(1, newPage), lastTotalPages);
-        renderTable();
-    }
-
-    function goPrevPage() {
-        currentPage = currentPage > 1 ? currentPage - 1 : lastTotalPages;
-        renderTable();
-    }
-
-    function goNextPage() {
-        currentPage = currentPage < lastTotalPages ? currentPage + 1 : 1;
-        renderTable();
-    }
-
-    tabs.forEach(tab => {
+    tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
-            tabs.forEach(t => t.classList.remove('active'));
+            tabs.forEach((t) => t.classList.remove('active'));
             tab.classList.add('active');
-            activeStatus = tab.dataset.status.toLowerCase();
+            activeStatus = tab.dataset.status || 'all';
             currentPage = 1;
             renderTable();
         });
     });
 
-    searchInput.addEventListener('input', () => {
-        currentPage = 1;
-        renderTable();
-    });
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            currentPage = 1;
+            renderTable();
+        });
+    }
 
-    document.addEventListener('DOMContentLoaded', renderTable);
-
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'generalInquiries') renderTable();
-    });
+    renderTable();
     </script>
 
 </body>
