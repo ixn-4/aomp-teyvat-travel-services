@@ -1,3 +1,160 @@
+<?php
+declare(strict_types=1);
+session_start();
+
+require_once __DIR__ . '/config/db.php';
+
+function formatPhp(float|string $amount): string
+{
+    $value    = (float) $amount;
+    $decimals = ((int) round($value * 100) % 100 === 0) ? 0 : 2;
+    return 'Php ' . number_format($value, $decimals);
+}
+
+if (!function_exists('nationResolveImagePath')) {
+    function nationResolveImagePath(string $rootDir, ?string $rawPath, string $fallback): string
+    {
+        $path = trim((string) $rawPath);
+        if ($path === '') {
+            return $fallback;
+        }
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+        if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $path)) {
+            return $fallback;
+        }
+
+        $normalized = str_replace('\\', '/', $path);
+        $normalized = (string) preg_replace('#^(\.\./|\./|/)+#', '', $normalized);
+        if ($normalized === '' || str_contains($normalized, '../')) {
+            return $fallback;
+        }
+        if (is_file($rootDir . '/' . $normalized)) {
+            return $normalized;
+        }
+        if (!str_contains($normalized, '/') && is_file($rootDir . '/assets/images/' . $normalized)) {
+            return 'assets/images/' . $normalized;
+        }
+        return $fallback;
+    }
+}
+
+function getPackagePresentation(string $packageTitle): array
+{
+    $catalog = [
+        'mondstadt' => [
+            'page'       => 'mondstadt.php',
+            'banner'     => 'assets/images/mondstadt-packages.svg',
+            'tagline'    => 'The City of Freedom Expedition',
+            'highlights' => ['Cider Lake', 'Windrise', 'Cathedral of Mondstadt'],
+        ],
+        'liyue' => [
+            'page'       => 'liyue.php',
+            'banner'     => 'assets/images/liyue-package.svg',
+            'tagline'    => 'The Harbor of Stone and Commerce',
+            'highlights' => ['Liyue Harbor', 'Mt. Aocang', 'Wangshu Inn'],
+        ],
+        'inazuma' => [
+            'page'       => 'inazuma.php',
+            'banner'     => 'assets/images/inazuma-package.svg',
+            'tagline'    => 'The Realm of Eternal Thunder',
+            'highlights' => ['Narukami Island Grand Shrine', 'Ritou Trading Port', 'Tenshukaku'],
+        ],
+        'sumeru' => [
+            'page'       => 'sumeru.php',
+            'banner'     => 'assets/images/sumeru-destinations.svg',
+            'tagline'    => 'Wisdom Amidst Rainforest and Desert',
+            'highlights' => ['Sumeru City', 'Akademiya Halls', 'Golden Desert Oases'],
+        ],
+        'fontaine' => [
+            'page'       => 'fontaine.php',
+            'banner'     => 'assets/images/fontaine-destination.svg',
+            'tagline'    => 'The Nation of Water and Justice',
+            'highlights' => ['Court of Fontaine', 'Opera Epiclese', 'Aquabus Lines'],
+        ],
+        'natlan' => [
+            'page'       => 'natlan.php',
+            'banner'     => 'assets/images/natlan-destinations.svg',
+            'tagline'    => 'Land of Fire and Spirit',
+            'highlights' => ['Volcanic Canyons', 'Tribal Arenas', 'Hot-Spring Retreats'],
+        ],
+        'snezhnaya' => [
+            'page'       => 'snezhnaya.php',
+            'banner'     => 'assets/images/snezhnaya-destination.svg',
+            'tagline'    => 'Horizons of Frost and Aurora',
+            'highlights' => ['Glacial Outposts', 'Northern Palaces', 'Aurora Skies'],
+        ],
+    ];
+
+    $normalized = strtolower(trim($packageTitle));
+    foreach ($catalog as $nation => $meta) {
+        if ($normalized === $nation || str_contains($normalized, $nation)) {
+            return $meta;
+        }
+    }
+
+    return [
+        'page'       => '#packages',
+        'banner'     => 'assets/images/mondstadt-packages.svg',
+        'tagline'    => 'Curated Teyvat Travel Expedition',
+        'highlights' => ['Guided Regional Tour', 'Accommodations Included', 'Local Transfers'],
+    ];
+}
+
+$popularPackages = [];
+
+try {
+    $stmt = $pdo->query("
+        SELECT
+            p.package_id,
+            p.destination_id,
+            p.package_title,
+            p.description,
+            p.price,
+            p.num_days,
+            p.num_nights,
+            p.image_path,
+            p.is_featured,
+            d.nation_name,
+            d.nation_title,
+            d.banner_image
+        FROM packages p
+        LEFT JOIN destinations d
+            ON d.destination_id = p.destination_id
+        WHERE p.status = 'active'
+        ORDER BY
+            p.is_featured DESC,
+            p.created_at ASC,
+            p.package_id ASC
+        LIMIT 3
+    ");
+    $popularPackages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $popularStops = [];
+    if (!empty($popularPackages)) {
+        $popIds       = array_map(static fn(array $r): int => (int) $r['package_id'], $popularPackages);
+        $placeholders = implode(',', array_fill(0, count($popIds), '?'));
+        $stopStmt     = $pdo->prepare("
+            SELECT package_id, location_title
+            FROM itineraries
+            WHERE package_id IN ($placeholders)
+            ORDER BY itinerary_id ASC
+        ");
+        $stopStmt->execute($popIds);
+
+        foreach ($stopStmt->fetchAll(PDO::FETCH_ASSOC) as $sRow) {
+            $pId   = (int) $sRow['package_id'];
+            $title = trim((string) ($sRow['location_title'] ?? ''));
+            if ($title !== '' && count($popularStops[$pId] ?? []) < 3) {
+                $popularStops[$pId][] = $title;
+            }
+        }
+    }
+} catch (PDOException $e) {
+    error_log('Homepage popular packages query failed: ' . $e->getMessage());
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +166,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="css/homestyle.css?v=<?php echo filemtime('css/homestyle.css'); ?>" />
+  <link rel="stylesheet" href="css/homestyle.css?v=<?= is_file(__DIR__ . '/css/homestyle.css') ? filemtime(__DIR__ . '/css/homestyle.css') : '1' ?>" />
 </head>
 <body>
 
@@ -240,80 +397,69 @@
         </div>
 
         <div class="packages-grid">
-          <article class="package-card">
-            <a href="mondstadt.php" class="package-banner-link" aria-label="Mondstadt - The City of Freedom Expedition">
-              <div class="package-banner">
-                <img src="assets/images/mondstadt-packages.svg" alt="Mondstadt - The City of Freedom Expedition" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">3 Days / 2 Nights</span>
-              <h4 class="package-title">Mondstadt</h4>
-              <p class="package-tagline">The City of Freedom Expedition</p>
-              <ul class="package-highlights">
-                <li>Cider Lake</li>
-                <li>Windrise</li>
-                <li>Cathedral of Mondstadt</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 12,500</span>
-                  <span class="package-per">Per person</span>
+          <?php if (empty($popularPackages)): ?>
+            <p class="section-subcopy" style="grid-column: 1 / -1;">
+              No active tour packages are currently available. Please check back soon or submit a general inquiry.
+            </p>
+          <?php else: ?>
+            <?php foreach ($popularPackages as $pkg): ?>
+              <?php
+                $pkgId          = (int) $pkg['package_id'];
+                $pkgTitle       = trim((string) ($pkg['package_title'] ?? ''));
+                $nationName     = trim((string) ($pkg['nation_name'] ?? ''));
+                $nationSlug     = strtolower($nationName);
+                $allowedNations = ['mondstadt', 'liyue', 'inazuma', 'sumeru', 'fontaine', 'natlan', 'snezhnaya'];
+                $days           = max(1, (int) $pkg['num_days']);
+                $nights         = max(0, (int) $pkg['num_nights']);
+                $duration       = sprintf(
+                    '%d %s / %d %s',
+                    $days,
+                    $days === 1 ? 'Day' : 'Days',
+                    $nights,
+                    $nights === 1 ? 'Night' : 'Nights'
+                );
+                $meta           = getPackagePresentation($nationName !== '' ? $nationName : $pkgTitle);
+                $cardTitle      = $nationName !== '' ? $nationName : $pkgTitle;
+                $detailUrl      = in_array($nationSlug, $allowedNations, true)
+                    ? $nationSlug . '.php?package=' . $pkgId
+                    : $meta['page'];
+                $destBanner     = nationResolveImagePath(__DIR__, $pkg['banner_image'] ?? null, $meta['banner']);
+                $bannerSrc      = nationResolveImagePath(__DIR__, $pkg['image_path'] ?? null, $destBanner);
+                $tagline        = ($nationName !== '' && $pkgTitle !== '')
+                    ? $pkgTitle
+                    : (trim((string) ($pkg['nation_title'] ?? '')) ?: $meta['tagline']);
+                $highlights = $popularStops[$pkgId] ?? [];
+                $inquireUrl     = 'client/inquire.php?package_id=' . $pkgId;
+                $ariaLabel      = $cardTitle . ' - ' . $tagline;
+              ?>
+              <article class="package-card">
+                <a href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>" class="package-banner-link" aria-label="<?= htmlspecialchars($ariaLabel, ENT_QUOTES, 'UTF-8') ?>">
+                  <div class="package-banner">
+                    <img src="<?= htmlspecialchars($bannerSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($ariaLabel, ENT_QUOTES, 'UTF-8') ?>" />
+                  </div>
+                </a>
+                <div class="package-body">
+                  <span class="package-duration"><?= htmlspecialchars($duration, ENT_QUOTES, 'UTF-8') ?></span>
+                  <h4 class="package-title"><?= htmlspecialchars($cardTitle, ENT_QUOTES, 'UTF-8') ?></h4>
+                  <p class="package-tagline"><?= htmlspecialchars($tagline, ENT_QUOTES, 'UTF-8') ?></p>
+                  <?php if (!empty($highlights)): ?>
+                    <ul class="package-highlights">
+                      <?php foreach ($highlights as $item): ?>
+                        <li><?= htmlspecialchars($item, ENT_QUOTES, 'UTF-8') ?></li>
+                      <?php endforeach; ?>
+                    </ul>
+                  <?php endif; ?>
+                  <div class="package-footer">
+                    <div class="package-price-box">
+                      <span class="package-price"><?= htmlspecialchars(formatPhp($pkg['price']), ENT_QUOTES, 'UTF-8') ?></span>
+                      <span class="package-per">Per person</span>
+                    </div>
+                    <a href="<?= htmlspecialchars($inquireUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn-gold btn-sm">INQUIRE NOW</a>
+                  </div>
                 </div>
-                <a href="client/inquire.php" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="package-card">
-            <a href="liyue.php" class="package-banner-link" aria-label="Liyue - The Harbor of Stone and Commerce">
-              <div class="package-banner">
-                <img src="assets/images/liyue-package.svg" alt="Liyue - The Harbor of Stone and Commerce" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">4 Days / 3 Nights</span>
-              <h4 class="package-title">Liyue</h4>
-              <p class="package-tagline">The Harbor of Stone and Commerce</p>
-              <ul class="package-highlights">
-                <li>Liyue Harbor</li>
-                <li>Mt. Aocang</li>
-                <li>Wangshu Inn</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 15,000</span>
-                  <span class="package-per">Per person</span>
-                </div>
-                <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="package-card">
-            <a href="inazuma.php" class="package-banner-link" aria-label="Inazuma - The Realm of Eternal Thunder">
-              <div class="package-banner">
-                <img src="assets/images/inazuma-package.svg" alt="Inazuma - The Realm of Eternal Thunder" />
-              </div>
-            </a>
-            <div class="package-body">
-              <span class="package-duration">4 Days / 3 Nights</span>
-              <h4 class="package-title">Inazuma</h4>
-              <p class="package-tagline">The Realm of Eternal Thunder</p>
-              <ul class="package-highlights">
-                <li>Narukami Island Grand Shrine</li>
-                <li>Ritou Trading Port</li>
-                <li>Tenshukaku</li>
-              </ul>
-              <div class="package-footer">
-                <div class="package-price-box">
-                  <span class="package-price">Php 18,000</span>
-                  <span class="package-per">Per person</span>
-                </div>
-                <a href="client/inquire.html" class="btn-gold btn-sm">INQUIRE NOW</a>
-              </div>
-            </div>
-          </article>
+              </article>
+            <?php endforeach; ?>
+          <?php endif; ?>
         </div>
       </div>
     </div>
@@ -605,7 +751,7 @@
 
             <div class="accent-item">
               <h4>FULL PAYMENT</h4>
-              <p>Pay the total amount at once via your preferred payment method. This option is quick, secure, and automatically confirms your booking.</p>
+              <p>Pay the total amount at once via your preferred payment method. This option is quick, secure and bookings will be confirmed once payment is verified.</p>
             </div>
 
             <div class="accent-divider"></div>
@@ -648,15 +794,15 @@
         <h4 class="footer-heading">EXPLORE</h4>
         <div class="footer-two-col-links">
           <ul>
-            <li><a href="mondstadt.html">Mondstadt</a></li>
-            <li><a href="liyue.html">Liyue</a></li>
-            <li><a href="inazuma.html">Inazuma</a></li>
-            <li><a href="sumeru.html">Sumeru</a></li>
+            <li><a href="mondstadt.php">Mondstadt</a></li>
+            <li><a href="liyue.php">Liyue</a></li>
+            <li><a href="inazuma.php">Inazuma</a></li>
+            <li><a href="sumeru.php">Sumeru</a></li>
           </ul>
           <ul>
-            <li><a href="fontaine.html">Fontaine</a></li>
-            <li><a href="natlan.html">Natlan</a></li>
-            <li><a href="snezhnaya.html">Snezhnaya</a></li>
+            <li><a href="fontaine.php">Fontaine</a></li>
+            <li><a href="natlan.php">Natlan</a></li>
+            <li><a href="snezhnaya.php">Snezhnaya</a></li>
           </ul>
         </div>
       </div>
@@ -668,13 +814,13 @@
             <span class="navy-icon-circle">
               <img src="assets/images/email-icon.svg" alt="Email" />
             </span>
-            <span>teyvattravelservices@gmail.com</span>
+            <span>teyvatservicestravel@gmail.com</span>
           </li>
           <li>
             <span class="navy-icon-circle">
               <img src="assets/images/phone-icon.svg" alt="Phone" />
             </span>
-            <span>(+63) 91234567910</span>
+            <span>(+63) 912 345 6789</span>
           </li>
           <li>
             <span class="navy-icon-circle">
@@ -709,6 +855,6 @@
     </div>
   </footer>
 
-  <script src="js/homescript.js?v=<?php echo filemtime('js/homescript.js'); ?>" defer></script>
+  <script src="js/homescript.js?v=<?= is_file(__DIR__ . '/js/homescript.js') ? filemtime(__DIR__ . '/js/homescript.js') : '1' ?>" defer></script>
 </body>
 </html>
