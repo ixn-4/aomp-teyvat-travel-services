@@ -154,6 +154,70 @@ try {
 } catch (PDOException $e) {
     error_log('Homepage popular packages query failed: ' . $e->getMessage());
 }
+
+header('Cache-Control: private, no-cache');
+
+$clientId          = (int) ($_SESSION['client_id'] ?? 0);
+$isClientLoggedIn  = !empty($_SESSION['is_authenticated']) && $clientId > 0;
+$clientDisplayName = '';
+$clientInitials    = 'T';
+
+if ($isClientLoggedIn) {
+    $clientDisplayName = trim((string) ($_SESSION['full_name'] ?? ''));
+
+    try {
+        $clientStmt = $pdo->prepare('
+            SELECT full_name
+            FROM clients
+            WHERE client_id = :client_id
+            LIMIT 1
+        ');
+        $clientStmt->execute([':client_id' => $clientId]);
+        $clientRow = $clientStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($clientRow === false) {
+            $isClientLoggedIn = false;
+            unset(
+                $_SESSION['client_id'],
+                $_SESSION['is_authenticated'],
+                $_SESSION['full_name'],
+                $_SESSION['traveler_name'],
+                $_SESSION['name'],
+                $_SESSION['client_name'],
+                $_SESSION['email']
+            );
+        } else {
+            $dbName = trim((string) ($clientRow['full_name'] ?? ''));
+            if ($dbName !== '') {
+                $clientDisplayName         = $dbName;
+                $_SESSION['full_name']     = $dbName;
+                $_SESSION['traveler_name'] = $dbName;
+                $_SESSION['name']          = $dbName;
+                $_SESSION['client_name']   = $dbName;
+            }
+        }
+    } catch (PDOException $e) {
+        error_log('Homepage client lookup failed: ' . $e->getMessage());
+    }
+}
+
+if ($isClientLoggedIn) {
+    if ($clientDisplayName === '') {
+        $clientDisplayName = 'Traveler';
+    }
+
+    $parts = preg_split('/\s+/u', $clientDisplayName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $firstChar = static function (string $word): string {
+        $ch = function_exists('mb_substr') ? mb_substr($word, 0, 1, 'UTF-8') : substr($word, 0, 1);
+        return function_exists('mb_strtoupper') ? mb_strtoupper($ch, 'UTF-8') : strtoupper($ch);
+    };
+
+    if (count($parts) >= 2) {
+        $clientInitials = $firstChar($parts[0]) . $firstChar($parts[count($parts) - 1]);
+    } elseif (count($parts) === 1) {
+        $clientInitials = $firstChar($parts[0]);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -219,11 +283,27 @@ try {
         <li><a href="#faq" class="nav-link">FAQs</a></li>
         <li><a href="#other-services" class="nav-link">Others</a></li>
 
-        <li class="nav-auth-item">
-          <a href="client/login.php" class="btn-nav-auth">
-            <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
-            <span>Log In/ Sign Up</span>
-          </a>
+        <li class="nav-auth-item<?= $isClientLoggedIn ? ' is-logged-in' : '' ?>">
+          <?php if ($isClientLoggedIn): ?>
+            <div class="nav-profile">
+              <span class="nav-profile-avatar" aria-hidden="true"><?= htmlspecialchars($clientInitials, ENT_QUOTES, 'UTF-8') ?></span>
+              <div class="nav-profile-info">
+                <span class="nav-profile-name" title="<?= htmlspecialchars($clientDisplayName, ENT_QUOTES, 'UTF-8') ?>">
+                  <?= htmlspecialchars($clientDisplayName, ENT_QUOTES, 'UTF-8') ?>
+                </span>
+                <div class="nav-profile-actions">
+                  <a href="client/overview.php" class="nav-profile-link">View Dashboard</a>
+                  <span class="nav-profile-sep" aria-hidden="true">&middot;</span>
+                  <a href="client/logout.php" class="nav-profile-link nav-profile-signout">Sign out</a>
+                </div>
+              </div>
+            </div>
+          <?php else: ?>
+            <a href="client/login.php" class="btn-nav-auth">
+              <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
+              <span>Log In/ Sign Up</span>
+            </a>
+          <?php endif; ?>
         </li>
       </ul>
     </div>
@@ -235,7 +315,7 @@ try {
     <div class="container hero-content">
       <h1 class="hero-title">Your journey across<br />Teyvat begins here!</h1>
       <p class="hero-subtitle">Seven Nations. One Extraordinary Journey.</p>
-      <a href="client/inquire.php" class="btn-gold hero-cta">INQUIRE NOW</a>
+      <a href="client/inquiry.php" class="btn-gold hero-cta">INQUIRE NOW</a>
     </div>
   </header>
 
@@ -431,6 +511,7 @@ try {
                 $highlights = $popularStops[$pkgId] ?? [];
                 $inquireUrl     = 'client/inquire.php?package_id=' . $pkgId;
                 $ariaLabel      = $cardTitle . ' - ' . $tagline;
+                $inquireUrl = 'client/package-inquiry.php?package_id=' . $pkgId;
               ?>
               <article class="package-card">
                 <a href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>" class="package-banner-link" aria-label="<?= htmlspecialchars($ariaLabel, ENT_QUOTES, 'UTF-8') ?>">

@@ -344,6 +344,70 @@ $activeIncluded    = $selectedPkg['included'] ?? [];
 $activeNotIncluded = $selectedPkg['not_included'] ?? [];
 $activeChecklist   = $selectedPkg['checklist'] ?? [];
 
+header('Cache-Control: private, no-cache');
+
+$clientId          = (int) ($_SESSION['client_id'] ?? 0);
+$isClientLoggedIn  = !empty($_SESSION['is_authenticated']) && $clientId > 0;
+$clientDisplayName = '';
+$clientInitials    = 'T';
+
+if ($isClientLoggedIn) {
+    $clientDisplayName = trim((string) ($_SESSION['full_name'] ?? ''));
+
+    try {
+        $clientStmt = $pdo->prepare('
+            SELECT full_name
+            FROM clients
+            WHERE client_id = :client_id
+            LIMIT 1
+        ');
+        $clientStmt->execute([':client_id' => $clientId]);
+        $clientRow = $clientStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($clientRow === false) {
+            $isClientLoggedIn = false;
+            unset(
+                $_SESSION['client_id'],
+                $_SESSION['is_authenticated'],
+                $_SESSION['full_name'],
+                $_SESSION['traveler_name'],
+                $_SESSION['name'],
+                $_SESSION['client_name'],
+                $_SESSION['email']
+            );
+        } else {
+            $dbClientName = trim((string) ($clientRow['full_name'] ?? ''));
+            if ($dbClientName !== '') {
+                $clientDisplayName         = $dbClientName;
+                $_SESSION['full_name']     = $dbClientName;
+                $_SESSION['traveler_name'] = $dbClientName;
+                $_SESSION['name']          = $dbClientName;
+                $_SESSION['client_name']   = $dbClientName;
+            }
+        }
+    } catch (PDOException $e) {
+        error_log('Nation page client lookup failed: ' . $e->getMessage());
+    }
+}
+
+if ($isClientLoggedIn) {
+    if ($clientDisplayName === '') {
+        $clientDisplayName = 'Traveler';
+    }
+
+    $nameParts = preg_split('/\s+/u', $clientDisplayName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $firstChar = static function (string $word): string {
+        $ch = function_exists('mb_substr') ? mb_substr($word, 0, 1, 'UTF-8') : substr($word, 0, 1);
+        return function_exists('mb_strtoupper') ? mb_strtoupper($ch, 'UTF-8') : strtoupper($ch);
+    };
+
+    if (count($nameParts) >= 2) {
+        $clientInitials = $firstChar($nameParts[0]) . $firstChar($nameParts[count($nameParts) - 1]);
+    } elseif (count($nameParts) === 1) {
+        $clientInitials = $firstChar($nameParts[0]);
+    }
+}
+
 $homeCssV   = nationAssetVersion($rootDir, 'css/homestyle.css');
 $nationCssV = nationAssetVersion($rootDir, 'css/nation.css');
 $homeJsV    = nationAssetVersion($rootDir, 'js/homescript.js');
@@ -406,11 +470,27 @@ $nationJsV  = nationAssetVersion($rootDir, 'js/nation.js');
                 <li><a href="home.php#faq" class="nav-link">FAQs</a></li>
                 <li><a href="home.php#other-services" class="nav-link">Others</a></li>
 
-                <li class="nav-auth-item">
-                    <a href="client/login.php" class="btn-nav-auth">
-                        <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
-                        <span>Log In/ Sign Up</span>
-                    </a>
+                <li class="nav-auth-item<?= $isClientLoggedIn ? ' is-logged-in' : '' ?>">
+                    <?php if ($isClientLoggedIn): ?>
+                        <div class="nav-profile">
+                            <span class="nav-profile-avatar" aria-hidden="true"><?= nationEsc($clientInitials) ?></span>
+                            <div class="nav-profile-info">
+                                <span class="nav-profile-name" title="<?= nationEsc($clientDisplayName) ?>">
+                                    <?= nationEsc($clientDisplayName) ?>
+                                </span>
+                                <div class="nav-profile-actions">
+                                    <a href="client/overview.php" class="nav-profile-link">View Dashboard</a>
+                                    <span class="nav-profile-sep" aria-hidden="true">&middot;</span>
+                                    <a href="client/logout.php" class="nav-profile-link nav-profile-signout">Sign out</a>
+                                </div>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <a href="client/login.php" class="btn-nav-auth">
+                            <img src="assets/images/login.svg" alt="" class="nav-auth-icon" />
+                            <span>Log In/ Sign Up</span>
+                        </a>
+                    <?php endif; ?>
                 </li>
             </ul>
         </div>
@@ -422,7 +502,7 @@ $nationJsV  = nationAssetVersion($rootDir, 'js/nation.js');
             <span class="hero-tagline"><?= nationEsc($heroTagline) ?></span>
             <h1 class="hero-title"><?= nationEsc($displayUpper) ?></h1>
             <p class="hero-description"><?= nationEsc($heroDescription) ?></p>
-            <a href="client/inquire.php" class="btn-gold">INQUIRE NOW</a>
+            <a href="client/inquiry.php" class="btn-gold">INQUIRE NOW</a>
         </div>
     </header>
 
@@ -513,7 +593,7 @@ $nationJsV  = nationAssetVersion($rootDir, 'js/nation.js');
                 <div class="overview-card">
                     <div class="overview-right" style="grid-column: 1 / -1; text-align:center;">
                         <p class="overview-desc">Custom trips to <?= nationEsc($displayName) ?> can still be arranged upon request.</p>
-                        <a href="client/inquire.php" class="btn-gold overview-inquire-btn">INQUIRE NOW</a>
+                        <a href="client/inquiry.php" class="btn-gold">INQUIRE NOW</a>
                     </div>
                 </div>
             <?php endif; ?>
