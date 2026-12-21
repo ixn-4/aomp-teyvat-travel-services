@@ -250,7 +250,7 @@ $clientCssV    = is_file($clientCssPath) ? (string) filemtime($clientCssPath) : 
         <!-- ==================== SUB-NAVIGATION TABS ==================== -->
         <nav class="overview-tabs" aria-label="Client Portal Navigation">
             <a href="overview.php" class="overview-tab">Overview</a>
-            <a href="inquiry.php" class="overview-tab active" aria-current="page">Inquiry Management</a>
+            <a href="inquiry-status.php" class="overview-tab active" aria-current="page">Inquiry Management</a>
             <a href="booking.php" class="overview-tab">Booking Updates</a>
             <a href="payment-updates.php" class="overview-tab">Payment Updates</a>
         </nav>
