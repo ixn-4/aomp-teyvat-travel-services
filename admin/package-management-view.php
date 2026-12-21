@@ -49,7 +49,7 @@ function getIndexedUploadedFile(array $filesGroup, int|string $idx): ?array
     ];
 }
 
-function handleImageUpload(?array $file, string $existingPath, string $prefix = 'pkg', int $maxBytes = 5242880): array
+function handleImageUpload(?array $file, string $existingPath, string $prefix = 'pkg', int $maxBytes = 104857600): array
 {
     if ($file === null || !isset($file['error']) || (int) $file['error'] === UPLOAD_ERR_NO_FILE) {
         return [
@@ -76,7 +76,7 @@ function handleImageUpload(?array $file, string $existingPath, string $prefix = 
 
     $size = (int) ($file['size'] ?? 0);
     if ($size <= 0 || $size > $maxBytes) {
-        $limitMb = (int) round($maxBytes / 1048576);
+        $limitMb = (int) round($maxBytes / 104857600);
         return [
             'ok'       => false,
             'path'     => '',
@@ -570,8 +570,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 return $items;
             };
 
-            $validatedInclusions = $validateTextList($_POST['inclusions'] ?? [], 'inclusion_id', 'description', 50, 'Inclusion', $existingIncIds);
-            $validatedExclusions = $validateTextList($_POST['exclusions'] ?? [], 'inclusion_id', 'description', 50, 'Exclusion', $existingExcIds);
+            $validatedInclusions = $validateTextList($_POST['inclusions'] ?? [], 'inclusion_id', 'description', 100, 'Inclusion', $existingIncIds);
+            $validatedExclusions = $validateTextList($_POST['exclusions'] ?? [], 'inclusion_id', 'description', 100, 'Exclusion', $existingExcIds);
             $validatedChecklist  = $validateTextList($_POST['checklist'] ?? [], 'checklist_id', 'item_name', 100, 'Bag checklist', $existingChkIds);
 
             $existingPkgPath = $isCreate ? '' : (string) $pkgData['image_path'];
@@ -2100,7 +2100,7 @@ if ($notFound && $loadError === '') {
                                                 <tr>
                                                     <td>
                                                         <input type="hidden" name="inclusions[<?= $idx ?>][inclusion_id]" value="<?= (int) $item['inclusion_id'] ?>">
-                                                        <input type="text" class="cell-input" name="inclusions[<?= $idx ?>][description]" maxlength="50" value="<?= htmlspecialchars((string) $item['description'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Add inclusion (max 50 chars)">
+                                                        <input type="text" class="cell-input" name="inclusions[<?= $idx ?>][description]" maxlength="100" value="<?= htmlspecialchars((string) $item['description'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Add inclusion (max 100 chars)">
                                                     </td>
                                                     <td style="text-align:right;">
                                                         <button type="button" class="btn-del-row btn-del-list-row" title="Remove">&#128465;</button>
@@ -2134,7 +2134,7 @@ if ($notFound && $loadError === '') {
                                                 <tr>
                                                     <td>
                                                         <input type="hidden" name="exclusions[<?= $idx ?>][inclusion_id]" value="<?= (int) $item['inclusion_id'] ?>">
-                                                        <input type="text" class="cell-input" name="exclusions[<?= $idx ?>][description]" maxlength="50" value="<?= htmlspecialchars((string) $item['description'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Add exclusion (max 50 chars)">
+                                                        <input type="text" class="cell-input" name="exclusions[<?= $idx ?>][description]" maxlength="100" value="<?= htmlspecialchars((string) $item['description'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Add exclusion (max 100 chars)">
                                                     </td>
                                                     <td style="text-align:right;">
                                                         <button type="button" class="btn-del-row btn-del-list-row" title="Remove">&#128465;</button>
@@ -2287,7 +2287,7 @@ if ($notFound && $loadError === '') {
                         <tr>
                             <td>
                                 <input type="hidden" name="inclusions[__IDX__][inclusion_id]" value="0">
-                                <input type="text" class="cell-input" name="inclusions[__IDX__][description]" maxlength="50" value="" placeholder="Add inclusion (max 50 chars)">
+                                <input type="text" class="cell-input" name="inclusions[__IDX__][description]" maxlength=100" value="" placeholder="Add inclusion (max 100 chars)">
                             </td>
                             <td style="text-align:right;">
                                 <button type="button" class="btn-del-row btn-del-list-row" title="Remove">&#128465;</button>
@@ -2299,7 +2299,7 @@ if ($notFound && $loadError === '') {
                         <tr>
                             <td>
                                 <input type="hidden" name="exclusions[__IDX__][inclusion_id]" value="0">
-                                <input type="text" class="cell-input" name="exclusions[__IDX__][description]" maxlength="50" value="" placeholder="Add exclusion (max 50 chars)">
+                                <input type="text" class="cell-input" name="exclusions[__IDX__][description]" maxlength="50" value="" placeholder="Add exclusion (max 100 chars)">
                             </td>
                             <td style="text-align:right;">
                                 <button type="button" class="btn-del-row btn-del-list-row" title="Remove">&#128465;</button>
