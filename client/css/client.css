@@ -1,16 +1,23 @@
-/* -------------------- CLIENT SHARED VARIABLES & RESET -------------------- */
+﻿/* -------------------- CLIENT SHARED VARIABLES & RESET -------------------- */
 :root {
     --brand-blue: #1764a0;
+    --brand-blue-light: #1979c4;
     --brand-navy: #0f3f6c;
+    --brand-navy-alt: #2c3e75;
+    --brand-navy-deep: #1d2b53;
     --text-dark: #1f2937;
     --text-muted: #5b6b7c;
     --white: #ffffff;
     --card-border: #8ec5fc;
     --accent-gold: #f8dfa0;
     --accent-gold-hover: #f3cf76;
+    --accent-gold-strong: #f5c556;
+    --accent-gold-deep: #dc9033;
+    --surface-cream: #f6f9e4;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-heading: 'Cinzel', Georgia, serif;
     --font-secondary-heading: 'Gentium Book Plus', Georgia, serif;
+    --font-display: 'Gentium Book Basic', 'Gentium Book Plus', Georgia, serif;
 }
 
 * {
@@ -342,8 +349,14 @@ a {
     background-color: var(--white);
     border: 1px solid var(--card-border);
     border-radius: 10px;
-    padding: 32px 30px;
+    padding: 24px 24px;
     box-shadow: 0 6px 20px rgba(15, 63, 108, 0.04);
+    display: flex;
+    flex-direction: column;
+}
+
+.pkg-form-card .client-form {
+    flex: none;
 }
 
 .pkg-select {
@@ -387,26 +400,44 @@ a {
     color: var(--text-dark);
 }
 
-.pkg-total-block {
-    margin-top: 2px;
-    margin-bottom: 2px;
+.pkg-travelers-total-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
 }
 
-.pkg-total-label {
+.pkg-travelers-col label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-navy);
+}
+
+.pkg-travelers-col,
+.pkg-total-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pkg-total-col .pkg-total-label {
     font-size: 12px;
     color: var(--text-muted);
-    margin-bottom: 2px;
 }
 
-.pkg-total-value {
+.pkg-total-col .pkg-total-value {
     font-family: var(--font-secondary-heading);
-    font-size: 22px;
+    font-size: 25px;
     font-weight: 700;
     color: var(--brand-navy);
 }
 
+.pkg-total-col .pkg-total-placeholder {
+    font-size: 25px;
+}
+
 .pkg-total-placeholder {
-    font-size: 18px;
+    font-size: 25px;
 }
 
 .pkg-textarea {
@@ -452,14 +483,15 @@ a {
 .pkg-options-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    max-height: 620px;
+    gap: 10px;
     overflow-y: auto;
+    overflow-x: hidden;
     padding-right: 6px;
+    max-height: 350px;
 }
 
 .pkg-options-list::-webkit-scrollbar {
-    width: 6px;
+    width: 7px;
 }
 
 .pkg-options-list::-webkit-scrollbar-thumb {
@@ -473,31 +505,109 @@ a {
 }
 
 .pkg-option-card-img {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    border: none;
-    background: transparent;
+    gap: 0;
+    border: 0.5px solid var(--card-border);
+    border-radius: 5px;
+    background-color: var(--white);
+    overflow: hidden;
     padding: 0;
+    height: auto;
+    min-height: 0;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pkg-option-card-img:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 63, 108, 0.10);
+    border-color: var(--brand-blue-light);
 }
 
 .pkg-option-card-graphic {
     width: 100%;
     height: auto;
+    min-height: 0;
+    border-radius: 0;
+    overflow: visible;
+    background-color: transparent;
+    object-fit: contain;
     display: block;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pkg-option-card-graphic:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 63, 108, 0.08);
 }
 
 .btn-choose-pkg {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    height: 32px;
+    background-color: var(--accent-gold);
+    color: var(--brand-navy);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    z-index: 2;
+}
+
+.btn-choose-pkg:hover {
+    background-color: var(--accent-gold-hover);
+}
+
+.pkg-db-option-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background-color: var(--white);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pkg-db-option-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 63, 108, 0.10);
+    border-color: var(--brand-blue-light);
+}
+
+.pkg-db-option-img {
     width: 100%;
-    height: 30px;
+    height: 112px;
+    object-fit: cover;
+    display: block;
+}
+
+.pkg-db-option-body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pkg-db-option-title {
+    font-family: var(--font-secondary-heading);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    line-height: 1.25;
+}
+
+.pkg-db-option-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.pkg-db-choose-btn {
+    margin-top: 8px;
+    width: 100%;
+    height: 32px;
     background-color: var(--accent-gold);
     color: var(--brand-navy);
     font-family: var(--font-sans);
@@ -509,7 +619,7 @@ a {
     transition: background-color 0.2s ease;
 }
 
-.btn-choose-pkg:hover {
+.pkg-db-choose-btn:hover {
     background-color: var(--accent-gold-hover);
 }
 
@@ -597,8 +707,120 @@ a {
     color: var(--brand-navy);
 }
 
+/* Utility: hide element (stronger than any conflicting rule) */
 .pkg-hidden {
-    display: none;
+    display: none !important;
+}
+
+.pkg-confirm {
+    margin-top: 10px;
+}
+
+.pkg-invoice-ref {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.pkg-invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+}
+
+.pkg-invoice-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+}
+
+.pkg-invoice-label {
+    color: var(--text-muted);
+}
+
+.pkg-invoice-value {
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.pkg-invoice-contact {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.btn-reset-inquiry {
+    width: 100%;
+    height: 38px;
+    background-color: var(--brand-blue);
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-reset-inquiry:hover {
+    background-color: var(--brand-navy);
+}
+
+/* -------------------- PACKAGE INQUIRY ENHANCEMENTS -------------------- */
+
+.pkg-inquiry-section {
+    width: 100%;
+}
+
+.pkg-travel-details,
+.pkg-traveler-details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pkg-section-heading {
+    font-family: var(--font-secondary-heading);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin: 0 0 8px 0;
+    padding-top: 4px;
+    border-top: 1px solid #eef2f7;
+}
+
+.pkg-slots-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 38px;
+}
+
+.pkg-slots-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.pkg-slots-value {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #93c5fd;
+    border-radius: 5px;
+    background-color: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    box-sizing: border-box;
 }
 
 /* -------------------- CLIENT FOOTER -------------------- */
@@ -706,10 +928,6 @@ a {
     .pkg-inquiry-grid {
         grid-template-columns: 1fr;
     }
-
-    .pkg-options-list {
-        max-height: 460px;
-    }
 }
 
 @media (max-width: 900px) {
@@ -745,6 +963,17 @@ a {
         max-width: 100%;
     }
 
+    .pkg-travelers-total-row {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .pkg-total-col {
+        text-align: left;
+        align-items: flex-start;
+    }
+
     .btn-client-submit {
         width: 100%;
     }
@@ -755,3 +984,3466 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+/* -------------------- CLIENT LOGIN PAGE -------------------- */
+
+.login-home-link {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1764a0;
+    transition: color 0.5s ease;
+}
+
+.login-home-link:hover {
+    color: #041c2eef;
+}
+
+.login-main {
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 470px;
+    background-color: #FFFFFF;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 36px 40px 28px;
+    box-shadow: 0 10px 28px rgba(15, 63, 108, 0.08);
+}
+
+
+.login-title {
+    font-family: Crimson;
+    font-size: 32px;
+    font-weight: 700;
+    color: #173D58;
+    line-height: 1.15;
+    margin-bottom: 6px;
+}
+
+.login-subtitle {
+    font-size: 12.5px;
+    color: #4E6577;
+    margin-bottom: 24px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #173D58;
+}
+
+.login-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    font-family: Inter;
+    font-size: 12.5px;
+    color: #173D58;
+    background-color: #FFFFFF;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-input::placeholder {
+    color: #94a3b8;
+    font-size: 11.5px;
+}
+
+.login-input:focus {
+    border-color: #1764a0;
+    box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.12);
+}
+
+.forgot-password-link {
+    align-self: flex-end;
+    font-size: 11px;
+    font-weight: 500;
+    color: #1764a0;
+    margin-top: 2px;
+}
+
+.forgot-password-link:hover {
+    text-decoration: underline;
+}
+
+.btn-login-submit {
+    width: 100%;
+    height: 38px;
+    margin-top: 20px;
+    font-family: Inter;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1d2b53;
+    background-color: #FFE599;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-login-submit:hover {
+    background-color: #dc9033;
+}
+
+.login-signup {
+    text-align: center;
+    font-size: 11px;
+    color: #4E6577;
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+.signup-link {
+    color: #1764A0;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-link:hover {
+    text-decoration: underline;
+}
+
+.login-card-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    margin-top: 35px;
+    font-size: 14px;
+    color: #173D58;
+    font-family: CrimsonPro;
+    font-weight: 700;
+}
+
+.login-card-footer strong {
+    font-weight: 700;
+    color: #173D58;
+}
+
+@media (max-width: 576px) {
+    .login-card {
+        padding: 28px 22px 24px;
+    }
+}
+
+/* ---------------------- HIDE/SHOW PASSWORD TOGGLE ---------------------- */
+
+.login-field .password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.login-field .password-wrapper .login-input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.login-field .password-wrapper .toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.login-field .password-wrapper .toggle-password img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+}
+
+/* -------------------- CLIENT SIGN UP PAGE -------------------- */
+
+.client-nav-right {
+    display: flex;
+    align-items: center;
+}
+
+.signup-main {
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+}
+
+.signup-card {
+    width: 100%;
+    max-width: 620px;
+    background-color: var(--white);
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 36px 40px 28px;
+    box-shadow: 0 10px 28px rgba(15, 63, 108, 0.08);
+}
+
+.signup-title {
+    font-family: Crimson;
+    font-size: 32px;
+    font-weight: 700;
+    color: #173d58;
+    line-height: 1.15;
+    margin-bottom: 6px;
+}
+
+.signup-subtitle {
+    font-size: 12.5px;
+    color: #4e6577;
+    margin-bottom: 4px;
+}
+
+.signup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.signup-section-label {
+    font-family: Inter;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #1764A0;
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+.signup-form .signup-section-label:first-of-type {
+    margin-top: 8px;
+}
+
+.signup-row {
+    display: flex;
+    gap: 16px;
+}
+
+.signup-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.signup-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #173d58;
+}
+
+.signup-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    font-family: Inter;
+    font-size: 12.5px;
+    color: #173d58;
+    background-color: #FFFFFF;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.signup-input::placeholder {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.signup-input:focus {
+    border-color: #1764A0;
+    box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.12);
+}
+
+.signup-field .password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.signup-field .password-wrapper .signup-input {
+    width: 100%;
+    padding-right: 42px;
+}
+
+.signup-field .password-wrapper .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.signup-field .password-wrapper .toggle-password img {
+    width: 18px;
+    height: 18px;
+    display: block;
+    object-fit: contain;
+}
+
+.btn-signup-submit {
+    width: 100%;
+    height: 38px;
+    margin-top: 14px;
+    font-family: Inter;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #173d58;
+    background-color: #FFE599;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-signup-submit:hover {
+    background-color: #dc9033;
+}
+
+.signup-login {
+    text-align: center;
+    font-size: 11px;
+    color: #4e6577;
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+.signup-login .login-link,
+.login-link {
+    color: var(--brand-blue);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.signup-login .login-link:hover,
+.login-link:hover {
+    text-decoration: underline;
+}
+
+.signup-card-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    margin-top: 32px;
+    font-size: 14px;
+    color: #173d58;
+    font-family: var(--font-display);
+    font-weight: 700;
+}
+
+.signup-card-footer strong {
+    font-weight: 700;
+    color: var(--brand-navy-alt);
+}
+
+@media (max-width: 640px) {
+    .signup-row {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .signup-field {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .signup-card {
+        padding: 28px 22px 24px;
+    }
+
+    .signup-main {
+        padding: 28px 16px;
+    }
+}
+
+/* ==================== AUTH FEEDBACK (LOGIN / SIGN UP) ==================== */
+
+.auth-error {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 16px;
+}
+
+.auth-error p {
+    margin: 0;
+}
+
+.auth-field-error {
+    color: #dc2626;
+    font-size: 11.5px;
+    min-height: 14px;
+}
+
+.login-input.invalid,
+.signup-input.invalid {
+    border-color: #dc2626;
+}
+
+/* ==================== CLIENT OVERVIEW PAGE ==================== */
+
+.overview-main {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 26px 5% 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+}
+
+/* ==================== TOP HEADER ==================== */
+
+.traveler-name {
+    color: inherit;
+}
+
+.overview-header {
+    gap: 16px;
+}
+
+.overview-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.overview-view-website {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 18px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-blue);
+    background-color: var(--white);
+    border: 1px solid var(--brand-blue);
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.overview-view-website:hover {
+    background-color: var(--brand-blue);
+    color: var(--white);
+}
+
+.overview-user-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
+    min-width: 0;
+}
+
+.overview-traveler-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.overview-signout {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--brand-blue);
+}
+
+.overview-signout:hover {
+    text-decoration: underline;
+}
+
+.nav-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.nav-profile-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--brand-blue);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+}
+
+.nav-profile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.nav-profile-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-navy);
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-profile-link {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand-blue);
+    text-decoration: none;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+.nav-profile-link:hover {
+    color: var(--brand-navy);
+    text-decoration: underline;
+}
+
+/* ==================== SUB-NAVIGATION TABS ==================== */
+
+.overview-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.overview-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 20px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-navy-alt);
+    background-color: var(--white);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.overview-tab:hover {
+    background-color: #eef5fb;
+    border-color: var(--brand-blue-light);
+    color: var(--brand-blue);
+}
+
+.overview-tab.active {
+    background-color: var(--accent-gold-strong);
+    border-color: var(--accent-gold-strong);
+    color: var(--brand-navy-deep);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(220, 144, 51, 0.25);
+}
+
+.overview-tab.active:hover {
+    background-color: var(--accent-gold-deep);
+    border-color: var(--accent-gold-deep);
+    color: var(--brand-navy-deep);
+}
+
+/* ==================== TRAVELER OVERVIEW HERO ==================== */
+
+.overview-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.overview-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--brand-blue-light);
+}
+
+.overview-title {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3.4vw, 42px);
+    font-weight: 700;
+    color: var(--brand-navy-alt);
+    line-height: 1.15;
+}
+
+.overview-subtitle {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 640px;
+}
+
+/* ==================== PLAN YOUR TRIP CARDS ==================== */
+
+.overview-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.4vw, 28px);
+    font-weight: 700;
+    color: var(--brand-navy-alt);
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
+
+.overview-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.overview-card {
+    background-color: var(--white);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 26px 28px;
+    box-shadow: 0 6px 20px rgba(15, 63, 108, 0.04);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.overview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 63, 108, 0.09);
+}
+
+.overview-card-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--brand-blue-light);
+    margin-bottom: 8px;
+}
+
+.overview-card-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brand-navy-alt);
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.overview-card-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+.overview-card-action {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.overview-btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 22px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-navy-deep);
+    background-color: var(--accent-gold-strong);
+    border: 1px solid var(--accent-gold-strong);
+    border-radius: 8px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.overview-btn-gold:hover {
+    background-color: var(--accent-gold-deep);
+    border-color: var(--accent-gold-deep);
+}
+
+.overview-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 20px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-blue);
+    background-color: var(--white);
+    border: 1px solid var(--brand-blue-light);
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.overview-btn-outline:hover {
+    background-color: var(--brand-blue);
+    color: var(--white);
+}
+
+/* ==================== YOUR TRAVEL ACTIVITY SECTION ==================== */
+
+.overview-activity-list {
+    margin-top: 10px;
+    border-top: 1px solid #eef2f7;
+}
+
+.overview-activity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.overview-activity-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.overview-activity-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--brand-navy-deep);
+}
+
+.overview-activity-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.overview-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    border-radius:5px;
+    white-space: nowrap;
+}
+
+.overview-badge-pending-payment {
+    background-color: var(--accent-gold-strong);
+    color: var(--brand-navy-deep);
+}
+
+.overview-badge-completed {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.overview-badge-pending {
+    background-color: #e3f0fa;
+    color: var(--brand-blue);
+}
+
+.overview-badge-confirmed {
+    background-color: #173D58;
+    color: #ffffff;
+}
+
+.overview-badge-cancelled {
+    background-color: #EE4D4D;
+    color: #ffffff;
+}
+
+/* Overview bookings empty state */
+.overview-activity-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+/* ==================== OVERVIEW RESPONSIVE ==================== */
+
+@media (max-width: 820px) {
+    .overview-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .overview-header {
+        padding: 0 16px;
+    }
+
+    .overview-header .client-logo img {
+        height: 34px;
+    }
+
+    .overview-header-actions {
+        gap: 12px;
+    }
+
+    .overview-view-website {
+        height: 32px;
+        padding: 0 12px;
+        font-size: 11.5px;
+    }
+
+    .overview-traveler-name {
+        max-width: 120px;
+        font-size: 12px;
+    }
+
+    .nav-profile-avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+    }
+
+    .nav-profile-name {
+        max-width: 120px;
+        font-size: 12px;
+    }
+
+    .overview-main {
+        padding: 22px 16px 48px;
+        gap: 28px;
+    }
+
+    .overview-tab {
+        flex: 1 1 40%;
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .overview-card {
+        padding: 22px 18px;
+    }
+
+    .overview-btn-gold,
+    .overview-btn-outline {
+        width: 100%;
+    }
+}
+
+/* ==================== CLIENT INQUIRY PAGE ==================== */
+/* Top Header and Sub-Navigation Tabs reuse the Client Overview styles
+   (.overview-header, .overview-view-website, .overview-user-box,
+   .overview-traveler-name, .overview-signout, .overview-tabs,
+   .overview-tab) defined above; only the inquiry-specific hero and
+   card styles live in this section. */
+
+.inquiry-section {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== INQUIRE NOW CARDS ==================== */
+/* Reuses the inquire.html card styles defined earlier in this
+   stylesheet: .inquire-section-heading, .inquire-cards-grid,
+   .inquire-card-box, .inquire-card-img, and .btn-inquire-choice
+   (the Inquire button overlaid on each card image). */
+
+/* ==================== NAVIGATION LINKS ==================== */
+/* The overlaid .btn-inquire-choice links navigate to
+   general-inquiry.php and package-inquiry.php. */
+
+/* ==================== GENERAL INQUIRY PAGE (GENERAL-INQUIRY.PHP) ==================== */
+/* Header, tabs, and hero reuse the overview/inquiry portal styles
+   (.overview-header, .overview-main, .overview-tabs, .overview-tab,
+   .overview-hero) so this page aligns exactly with inquiry.php and
+   overview.php; the form reuses the inquiry.html form styles
+   (.client-form-card, .client-form, .client-input, .client-textarea,
+   .btn-client-submit). No page-specific rules are needed. */
+
+
+/* ==================== INQUIRY STATUS PAGE ==================== */
+
+/* Page header title overrides the generic hero title for a darker navy. */
+.inquiry-page-title {
+    color: var(--brand-navy);
+}
+
+.inquiry-page-subtitle {
+    color: var(--text-muted);
+}
+
+/* Filter category tabs */
+.status-filter-bar {
+    margin-bottom: 14px;
+}
+
+.status-category-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.status-tab {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background-color: #f1f5f9;
+    border: 1px solid #d7e3f0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.status-tab:hover {
+    background-color: #e3eef8;
+    border-color: #bcd6ea;
+}
+
+.status-tab.status-tab-active {
+    color: var(--brand-blue);
+    background-color: #e3f0fa;
+    border-color: var(--brand-blue);
+}
+
+/* Search & status filter bar */
+.status-search-filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+}
+
+.status-search-box {
+    flex: 1;
+}
+
+.status-search-box .status-search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    color: var(--text-dark);
+    background-color: var(--white);
+    border: 1px solid #93c5fd;
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.status-search-box .status-search-input:focus {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.12);
+}
+
+.status-filter-box {
+    flex-shrink: 0;
+}
+
+.status-filter-box .status-filter-select {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    color: var(--text-dark);
+    background-color: var(--white);
+    border: 1px solid #93c5fd;
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.status-filter-box .status-filter-select:focus {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.12);
+}
+
+/* Status table */
+.status-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.status-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--white);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.status-table th {
+    background-color: #f1f5f9;
+    color: var(--brand-navy);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e3e9f2;
+    white-space: nowrap;
+}
+
+.status-table td {
+    font-size: 13px;
+    color: var(--text-dark);
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f7;
+    white-space: nowrap;
+}
+
+.status-table tr:last-child td {
+    border-bottom: none;
+}
+
+.status-table tr:hover td {
+    background-color: #f7fafc;
+}
+
+/* Column-specific alignment */
+.status-col-id {
+    text-align: left;
+}
+
+.status-col-category {
+    text-align: left;
+}
+
+.status-col-status {
+    text-align: left;
+}
+
+.status-col-action {
+    text-align: left;
+}
+
+/* Status badge (pending = warm yellow) */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+.status-badge-pending {
+    background-color: var(--accent-gold-strong);
+    color: var(--brand-navy-deep);
+}
+
+/* Booking status badges */
+.booking-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+.booking-badge-pending-payment {
+    background-color: #F5C556;
+    color: #1d2b53;
+}
+
+.booking-badge-confirmed {
+    background-color: #173D58;
+    color: #ffffff;
+}
+
+.booking-badge-completed {
+    background-color: #A7C98B;
+    color: #ffffff;
+}
+
+.booking-badge-cancelled {
+    background-color: #EE4D4D;
+    color: #ffffff;
+}
+
+/* Payment status badges */
+.payment-badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.8;
+    border-radius: 5px;
+    white-space: nowrap;
+    margin-top: 10px;}
+
+.payment-badge-confirming {
+    background-color: #F5C556;
+    color: #1d2b53;
+}
+
+.payment-badge-received {
+    background-color: #1764A0;
+    color: #ffffff;
+}
+
+/* Booking detail modal */
+.booking-detail-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(15, 63, 108, 0.45);
+    padding: 24px;
+}
+
+.booking-detail-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.booking-detail-modal-card {
+    position: relative;
+    z-index: 1;
+    background-color: var(--white);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+}
+
+.booking-detail-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.booking-detail-modal-title {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    color: var(--brand-navy-deep);
+    margin: 0;
+}
+
+.booking-detail-modal-close {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+}
+
+.booking-detail-modal-close:hover {
+    color: var(--text-dark);
+}
+
+.booking-detail-field {
+    margin-bottom: 12px;
+}
+
+.booking-detail-field:last-child {
+    margin-bottom: 0;
+}
+
+.booking-detail-field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.booking-detail-field-value {
+    font-size: 13.5px;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.booking-detail-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* Action buttons */
+.btn-status-view {
+    height: 30px;
+    padding: 0 14px;
+    background-color: var(--brand-blue);
+    color: var(--white);
+    font-size: 11.5px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-status-view:hover {
+    background-color: #145c82;
+}
+
+/* Pagination */
+.status-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.status-pagination-summary {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.status-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-pagination-btn {
+    height: 30px;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dark);
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.status-pagination-btn:hover {
+    background-color: #f1f5f9;
+    border-color: #bcd6ea;
+}
+
+.status-pagination-page {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-navy);
+}
+
+.status-pagination-page.status-pagination-page-active {
+    color: var(--brand-blue);
+}
+
+/* Empty state */
+.status-empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.status-empty-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+/* Visually hidden helper */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+/* ==================== INQUIRY STATUS RESPONSIVE ==================== */
+@media (max-width: 768px) {
+    .status-search-filter-bar {
+        flex-direction: column;
+    }
+
+    .status-filter-box {
+        flex-shrink: 0;
+    }
+
+    .status-pagination {
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+    }
+
+    .status-pagination-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .status-table-wrap {
+        font-size: 12px;
+    }
+
+    .status-table th,
+    .status-table td {
+        padding: 8px 10px;
+    }
+}
+
+/* ==================== GENERAL INQUIRY VIEW MODAL ==================== */
+.general-inquiry-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.general-inquiry-modal.pkg-hidden {
+    display: none;
+}
+
+.general-inquiry-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 63, 108, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.general-inquiry-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(640px, 92vw);
+    max-height: 85vh;
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(15, 63, 108, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.general-inquiry-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.general-inquiry-modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.general-inquiry-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f1f5f9;
+    color: var(--text-muted);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.general-inquiry-modal-close:hover {
+    background-color: #e3eef8;
+    color: var(--brand-navy);
+}
+
+.general-inquiry-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.general-inquiry-modal-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-navy);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.general-inquiry-message-box {
+    flex: 1;
+    min-height: 220px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: flex;
+    align-items: flex-start;
+}
+
+.general-inquiry-message-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+}
+
+.general-inquiry-section {
+    flex-shrink: 0;
+}
+
+.general-inquiry-reply-section {
+    flex-shrink: 0;
+}
+
+.general-inquiry-reply-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.general-inquiry-reply-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+}
+
+/* ==================== INQUIRY STATUS RESPONSIVE (modal) ==================== */
+@media (max-width: 640px) {
+    .general-inquiry-modal-card {
+        width: 94vw;
+        margin: 24px;
+    }
+
+    .general-inquiry-modal-header {
+        padding: 14px 16px;
+    }
+
+    .general-inquiry-modal-body {
+        padding: 16px;
+    }
+}
+
+/* ==================== PACKAGE INQUIRY VIEW MODAL ==================== */
+.package-inquiry-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.package-inquiry-modal.pkg-hidden {
+    display: none;
+}
+
+.package-inquiry-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 63, 108, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.package-inquiry-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(660px, 92vw);
+    max-height: 90vh;
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(15, 63, 108, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.package-inquiry-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.package-inquiry-modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.package-inquiry-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f1f5f9;
+    color: var(--text-muted);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.package-inquiry-modal-close:hover {
+    background-color: #e3eef8;
+    color: var(--brand-navy);
+}
+
+.package-inquiry-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.package-inquiry-section {
+    flex-shrink: 0;
+}
+
+.package-inquiry-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin: 0 0 10px 0;
+    letter-spacing: 0.2px;
+}
+
+.package-inquiry-detail-full,
+.package-inquiry-detail-grid {
+    display: grid;
+    gap: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 14px;
+    background-color: #f8fafc;
+}
+
+.package-inquiry-detail-full {
+    grid-template-columns: 1fr;
+}
+
+.package-inquiry-detail-grid {
+    grid-template-columns: 1fr 1fr;
+}
+
+.package-inquiry-detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.package-inquiry-detail-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand-navy);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.package-inquiry-detail-value {
+    font-size: 14px;
+    color: var(--text-dark);
+    line-height: 1.5;
+}
+
+.package-inquiry-message-box {
+    flex: 1;
+    min-height: 160px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: flex;
+    align-items: flex-start;
+}
+
+.package-inquiry-message-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+}
+
+.package-inquiry-reply-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.package-inquiry-admin-section {
+    flex-shrink: 0;
+}
+
+.package-inquiry-admin-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+}
+
+.package-inquiry-admin-status {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    flex-shrink: 0;
+}
+
+.package-inquiry-admin-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white);
+    background-color: var(--brand-blue);
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+}
+
+.package-inquiry-admin-badge.accepted {
+    background-color: var(--brand-blue);
+}
+
+.package-inquiry-admin-badge.declined {
+    background-color: #EE4D4D;
+}
+
+/* ==================== PACKAGE INQUIRY MODAL RESPONSIVE ==================== */
+@media (max-width: 640px) {
+    .package-inquiry-modal-card {
+        width: 94vw;
+        margin: 24px;
+    }
+
+    .package-inquiry-modal-header {
+        padding: 14px 16px;
+    }
+
+    .package-inquiry-modal-body {
+        padding: 16px;
+    }
+
+    .package-inquiry-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==================== BOOKING INVOICE MODAL ==================== */
+.booking-invoice-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.booking-invoice-modal.pkg-hidden {
+    display: none;
+}
+
+.booking-invoice-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 63, 108, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.booking-invoice-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(640px, 92vw);
+    max-height: 90vh;
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(15, 63, 108, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.booking-invoice-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.booking-invoice-modal-title {
+    font-family: 'Gentium Book Basic', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #173D58;
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.booking-invoice-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f1f5f9;
+    color: var(--text-muted);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.booking-invoice-modal-close:hover {
+    background-color: #e3eef8;
+    color: var(--brand-navy);
+}
+
+.booking-invoice-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Invoice sections */
+.invoice-section {
+    flex-shrink: 0;
+}
+
+.invoice-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    margin: 0 0 14px 0;
+    letter-spacing: 0.2px;
+}
+
+/* Travel Details container */
+.invoice-container {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    padding: 14px 16px;
+}
+
+.invoice-field {
+    margin-bottom: 10px;
+}
+
+.invoice-field:last-child {
+    margin-bottom: 0;
+}
+
+.invoice-field.invoice-field-full {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+}
+
+.invoice-field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.invoice-field-value {
+    font-size: 13.5px;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Payment options box */
+.invoice-options {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    padding: 10px 10px;
+    margin-bottom: 1px;
+}
+
+.invoice-options-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+}
+
+.invoice-options-list li {
+    font-size: 12px;
+    color: var(--text-dark);
+    padding-left: 10px;
+    position: relative;
+    line-height: 1;
+}
+
+.invoice-options-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--brand-blue);
+    font-weight: 700;
+}
+
+/* Payment summary grid */
+.invoice-payment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: start;
+}
+
+.invoice-payment-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.invoice-payment-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.invoice-payment-right .invoice-field-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-navy-deep);
+}
+
+/* Proceed to Payment button */
+.btn-invoice-pay {
+    width: 50%;
+    height: 30px;
+    background-color: var(--accent-gold-strong);
+    color: var(--brand-navy-deep);
+    font-family: var(--font-sans);
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-invoice-pay:hover {
+    background-color: var(--accent-gold-deep);
+}
+
+/* Read-only bordered input box for field values (Pending Payment view) */
+.invoice-field-box {
+    display: block;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: var(--white);
+    padding: 7px 10px;
+    font-size: 13.5px;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+/* Pending Payment: deadline (left) + Proceed to Payment button (right) row */
+.invoice-payment-action-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: end;
+    margin-top: 4px;
+}
+
+/* Gold proceed button (Pending Payment) */
+.btn-invoice-pay-gold {
+    width: auto;
+    min-width: 150px;
+    height: 38px;
+    background-color: #F5C556;
+    color: #1d2b53;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.btn-invoice-pay-gold:hover {
+    background-color: #e6b84c;
+}
+
+/* Confirmed state summary row (3-column) */
+.invoice-confirmed-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.invoice-confirmed-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.invoice-confirmed-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.invoice-confirmed-box {
+    display: block;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: var(--white);
+    padding: 7px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+/* Confirmed state: centered badge + proceed button */
+.invoice-confirmed-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.invoice-confirmed-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 110px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #173D58;
+    border-radius: 5px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+}
+
+/* Booking Completed View */
+.invoice-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+.invoice-state-row {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.invoice-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    border-radius: 5px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+}
+
+.invoice-status-badge-completed {
+    background-color: #76B947;
+}
+
+.invoice-status-badge-cancelled {
+    background-color: #EE4D4D;
+}
+
+.invoice-state-message {
+    margin: 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 2;
+}
+
+/* Customer Support footer */
+.invoice-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 16px 0 20px 0;
+    flex-shrink: 0;
+}
+
+.invoice-support {
+    flex-shrink: 0;
+    margin-top: 8px;
+}
+
+.invoice-support-heading {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1764A0;
+    margin: 0 0 12px 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.invoice-contact-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: nowrap;
+}
+
+.invoice-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--brand-navy-deep);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.invoice-contact-icon-img {
+    width: 16px;
+    height: 16px;
+}
+
+.invoice-contact-icon {
+    font-size: 5px;
+    color: var(--brand-blue);
+}
+
+/* Booking Invoice Modal Responsive */
+@media (max-width: 630px) {
+    .invoice-grid {
+        grid-template-columns: 0.5fr;
+    }
+    .invoice-payment-grid {
+        grid-template-columns: 0.5fr;
+    }
+    .invoice-options-list {
+        grid-template-columns: 0.5fr;
+    }
+    .invoice-summary-row {
+        flex-direction: column;
+    }
+    .invoice-summary-item {
+        min-width: unset;
+        width: 100%;
+    }
+}
+
+/* Payment PENDING PAYMENT VIEW */
+.invoice-payment-methods-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-top: 10px;
+}
+
+.payment-methods-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.payment-methods-logos {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+
+.payment-methods-logos-row {
+    display: flex;
+    justify-content: center;
+    gap: 0px;
+    flex-wrap: wrap;
+}
+
+.payment-method-logo {
+    width: 104px;
+    height: 52px;
+    padding: 0;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #d7e3f0;
+    border-radius: 4px;
+    background-color: var(--white);
+}
+
+.payment-reference-field {
+    margin-top: 4px;
+}
+
+.payment-proof-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.payment-proof-preview {
+    width: 160px;
+    height: 110px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.payment-proof-preview-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.btn-insert-proof {
+    width: 100%;
+    max-width: 160px;
+    height: 34px;
+    background-color: #F5C556;
+    color: #1d2b53;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-insert-proof:hover {
+    background-color: #e6b84c;
+}
+
+/* Payment modal responsive */
+@media (max-width: 630px) {
+    .invoice-payment-methods-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .payment-proof-preview {
+        width: 140px;
+        height: 95px;
+    }
+}
+
+/* ============================================
+   Standalone Payment Pages (pending-payment.php / confirmed-payment.php)
+   ============================================ */
+body.payment-page {
+    margin: 0;
+    background-color: #f4f6f9;
+    min-height: 100vh;
+}
+
+/* Make the payment modal fill the viewport as a page-level overlay */
+.payment-page .booking-invoice-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(15, 63, 108, 0.30);
+}
+
+.payment-page .booking-invoice-modal-card {
+    width: min(720px, 94vw);
+    max-height: 92vh;
+    background-color: #ffffff;
+    border: 1px solid #d7e3f0;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(15, 63, 108, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.payment-page .booking-invoice-modal-body {
+    padding: 24px 28px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Payment Details card */
+.payment-page .invoice-container {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    padding: 20px 22px;
+}
+
+.payment-page .invoice-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #173D58;
+    margin: 0 0 18px 0;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+/* Field labels */
+.payment-page .invoice-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #486581;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
+
+/* Read-only input boxes */
+.payment-page .invoice-field-box {
+    display: block;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background-color: #ffffff;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #1d2b53;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.payment-page .invoice-field-box:read-only {
+    background-color: #f1f5f9;
+    cursor: default;
+}
+
+.payment-page .invoice-field-box::placeholder {
+    color: #8aa3bd;
+}
+
+/* Select dropdown */
+.payment-page .invoice-field-box.invoice-field-box {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23486581' d='M6 9 3 6l3-3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    padding-right: 32px;
+}
+
+/* Payment options grid */
+.payment-page .invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.payment-page .invoice-field {
+    margin-bottom: 0;
+}
+
+/* Payment methods logos */
+.payment-page .invoice-payment-methods-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+.payment-page .payment-methods-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.payment-page .payment-methods-logos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.payment-page .payment-methods-logos-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.payment-page .payment-method-logo {
+    width: 104px;
+    height: 52px;
+    padding: 0;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #d7e3f0;
+    border-radius: 6px;
+    background-color: #ffffff;
+}
+
+.payment-page .payment-reference-field {
+    margin-top: 6px;
+}
+
+/* Proof of payment right column */
+.payment-page .payment-proof-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.payment-page .payment-proof-preview {
+    width: 180px;
+    height: 130px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.payment-page .payment-proof-preview-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Insert Proof button */
+.payment-page .btn-insert-proof,
+.payment-page .btn-invoice-pay.btn-invoice-pay-gold {
+    width: 100%;
+    max-width: 200px;
+    height: 40px;
+    background-color: #F5C556;
+    color: #1d2b53;
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.payment-page .btn-invoice-pay.btn-invoice-pay-gold:hover {
+    background-color: #e6b84c;
+}
+
+/* Customer Support Footer */
+.payment-page .invoice-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 22px 0 16px 0;
+    flex-shrink: 0;
+}
+
+.payment-page .invoice-support {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.payment-page .invoice-support-heading {
+    font-size: 12px;
+    font-weight: 700;
+    color: #173D58;
+    margin: 0 0 14px 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.payment-page .invoice-contact-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: nowrap;
+}
+
+.payment-page .invoice-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #1d2b53;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.payment-page .invoice-contact-icon-img {
+    width: 18px;
+    height: 18px;
+}
+
+.payment-page .invoice-contact-icon {
+    font-size: 6px;
+    color: #486581;
+}
+
+/* Responsive for payment pages */
+@media (max-width: 768px) {
+    .payment-page .booking-invoice-modal-card {
+        width: min(92vw, 680px);
+        max-height: 94vh;
+        border-radius: 10px;
+    }
+
+    .payment-page .booking-invoice-modal-body {
+        padding: 18px 20px;
+        gap: 16px;
+    }
+
+    .payment-page .invoice-container {
+        padding: 16px 18px;
+    }
+
+    .payment-page .invoice-section-title {
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+    .payment-page .invoice-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .payment-page .invoice-payment-methods-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .payment-page .invoice-contact-row {
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .payment-page .invoice-contact-item {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .payment-page .invoice-contact-icon-img {
+        width: 16px;
+        height: 16px;
+    }
+
+    .payment-page .payment-proof-preview {
+        width: 150px;
+        height: 110px;
+    }
+
+    .payment-page .payment-method-logo {
+        width: 72px;
+        height: 36px;
+        padding: 0;
+        object-fit: cover;
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .payment-page .booking-invoice-modal-card {
+        width: min(96vw, 640px);
+    }
+
+    .payment-page .booking-invoice-modal-body {
+        padding: 16px 18px;
+    }
+
+    .payment-page .invoice-container {
+        padding: 14px 16px;
+    }
+
+    .payment-page .invoice-field-box {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+
+    .payment-page .invoice-section-title {
+        font-size: 13px;
+    }
+}
+
+.payment-modal {
+    display: none;
+    position:fixed;
+}
+
+/* ============================================
+   Proceed Payment Page (proceed-payment.php)
+   Matches site design system:
+   - Background: light gradient over background image (consistent with other pages)
+   - Typography: CSS variables from :root
+   - Object-fit: contain for logos, cover for preview containers
+   ============================================ */
+body.proceed-payment-page {
+    margin: 0;
+    background-color: #eef5fb;
+    background-image:
+        linear-gradient(180deg, rgba(252, 252, 252, 0) 0%, rgba(255, 255, 255, 0.8)100%),
+        url('../../assets/images/admin-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    line-height: 1.5;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+}
+
+.proceed-payment-page .booking-invoice-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.proceed-payment-page .booking-invoice-modal.pkg-hidden {
+    display: none !important;
+}
+
+.proceed-payment-page .booking-invoice-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.proceed-payment-page .booking-invoice-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(720px, 94vw);
+    max-height: 92vh;
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(15, 63, 108, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.proceed-payment-page .booking-invoice-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.proceed-payment-page .booking-invoice-modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: #01334D;
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.proceed-payment-page .booking-invoice-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f1f5f9;
+    color: #01334D;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    text-decoration: none;
+}
+
+.proceed-payment-page .booking-invoice-modal-close:hover {
+    background-color: #e3eef8;
+    color: #0082CA;
+}
+
+.proceed-payment-page .close-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+.proceed-payment-page .booking-invoice-modal-body {
+    padding: 24px 28px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Payment Details card */
+.proceed-payment-page .proceed-payment-card {
+    border: 2px solid #0082CA;
+    border-radius: 10px;
+    background-color: #ffffff;
+    padding: 24px 26px;
+}
+
+.proceed-payment-page .invoice-section-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #01334D;
+    margin: 0 0 18px 0;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+/* Field labels */
+.proceed-payment-page .invoice-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #01334D;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
+
+/* Read-only input boxes */
+.proceed-payment-page .invoice-field-box {
+    display: block;
+    width: 100%;
+    border: 1px solid #0082CA;
+    border-radius: 7px;
+    background-color: #ffffff;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #01334D;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.proceed-payment-page .invoice-field-box:read-only {
+    background-color: #f1f5f9;
+    cursor: default;
+}
+
+.proceed-payment-page .invoice-field-box::placeholder {
+    color: #8aa3bd;
+}
+
+/* Select dropdown */
+.proceed-payment-page .invoice-field-box.invoice-field-box {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230082CA' d='M6 9 3 6l3-3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    padding-right: 32px;
+}
+
+/* Payment options grid */
+.proceed-payment-page .invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.proceed-payment-page .invoice-field {
+    margin-bottom: 0;
+}
+
+/* Payment methods logos - object-fit contain so full logo is visible */
+.proceed-payment-page .invoice-payment-methods-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+.proceed-payment-page .payment-methods-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.proceed-payment-page .payment-methods-logos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.proceed-payment-page .payment-methods-logos-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.proceed-payment-page .payment-method-logo {
+    width: 80px;
+    height: 40px;
+    padding: 0;
+    object-fit: cover;
+    border: #FEE599;
+    border-radius: 4px;
+    background-color: var(--white);
+}
+
+.proceed-payment-page .payment-reference-field {
+    margin-top: 6px;
+}
+
+/* Proof of payment right column - object-fit cover for preview container */
+.proceed-payment-page .payment-proof-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.proceed-payment-page .payment-proof-preview {
+    width: 180px;
+    height: 130px;
+    border: 2px dashed #0082CA;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.proceed-payment-page .payment-proof-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Insert Proof button */
+.proceed-payment-page .btn-insert-proof {
+    width: 100%;
+    max-width: 200px;
+    height: 40px;
+    background-color: #FEE599;
+    color: #01334D;
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.proceed-payment-page .btn-insert-proof:hover {
+    background-color: #fdd97d;
+}
+
+/* Customer Support Footer */
+.proceed-payment-page .invoice-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 22px 0 16px 0;
+    flex-shrink: 0;
+}
+
+.proceed-payment-page .invoice-support {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.proceed-payment-page .invoice-support-heading {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: #0082CA;
+    margin: 0 0 14px 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.proceed-payment-page .invoice-contact-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: nowrap;
+}
+
+.proceed-payment-page .invoice-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #01334D;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.proceed-payment-page .invoice-contact-icon-img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.proceed-payment-page .invoice-contact-icon {
+    font-size: 6px;
+    color: #0082CA;
+}
+
+/* Responsive for proceed payment page */
+@media (max-width: 768px) {
+    .proceed-payment-page .booking-invoice-modal-card {
+        width: min(92vw, 680px);
+        max-height: 94vh;
+        border-radius: 10px;
+    }
+
+    .proceed-payment-page .booking-invoice-modal-body {
+        padding: 18px 20px;
+        gap: 16px;
+    }
+
+    .proceed-payment-page .proceed-payment-card {
+        padding: 16px 18px;
+    }
+
+    .proceed-payment-page .invoice-section-title {
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+    .proceed-payment-page .invoice-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .proceed-payment-page .invoice-payment-methods-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .proceed-payment-page .invoice-contact-row {
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .proceed-payment-page .invoice-contact-item {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .proceed-payment-page .invoice-contact-icon-img {
+        width: 16px;
+        height: 16px;
+    }
+
+    .proceed-payment-page .payment-proof-preview {
+        width: 150px;
+        height: 110px;
+    }
+
+    .proceed-payment-page .payment-method-logo {
+        width: 72px;
+        height: 36px;
+        padding: 0;
+        object-fit: cover;
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .proceed-payment-page .booking-invoice-modal-card {
+        width: min(96vw, 640px);
+    }
+
+    .proceed-payment-page .booking-invoice-modal-body {
+        padding: 16px 18px;
+    }
+
+    .proceed-payment-page .proceed-payment-card {
+        padding: 14px 16px;
+    }
+
+    .proceed-payment-page .invoice-field-box {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+
+    .proceed-payment-page .invoice-section-title {
+        font-size: 13px;
+    }
+}
+
+/* ==================== PAYMENT DETAIL MODAL ==================== */
+.payment-detail-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-detail-modal.pkg-hidden {
+    display: none !important;
+}
+
+.payment-detail-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 63, 108, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.payment-detail-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(720px, 94vw);
+    max-height: 92vh;
+    background-color: var(--white);
+    border: 1px solid #d7e3f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(15, 63, 108, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.payment-detail-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.payment-detail-modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: #01334D;
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.payment-detail-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f1f5f9;
+    color: #01334D;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.payment-detail-modal-close:hover {
+    background-color: #e3eef8;
+    color: #0082CA;
+}
+
+.payment-detail-modal-body {
+    padding: 24px 28px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Payment Details card - reusing proceed-payment-card styles */
+.payment-detail-modal-body .proceed-payment-card {
+    border: 2px solid #0082CA;
+    border-radius: 10px;
+    background-color: #ffffff;
+    padding: 24px 26px;
+}
+
+.payment-detail-modal-body .invoice-section-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #01334D;
+    margin: 0 0 18px 0;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+/* Field labels */
+.payment-detail-modal-body .invoice-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #01334D;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
+
+/* Read-only input boxes */
+.payment-detail-modal-body .invoice-field-box {
+    display: block;
+    width: 100%;
+    border: 1px solid #0082CA;
+    border-radius: 7px;
+    background-color: #ffffff;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #01334D;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.payment-detail-modal-body .invoice-field-box:read-only {
+    background-color: #f1f5f9;
+    cursor: default;
+}
+
+.payment-detail-modal-body .invoice-field-box::placeholder {
+    color: #8aa3bd;
+}
+
+/* Payment options grid */
+.payment-detail-modal-body .invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.payment-detail-modal-body .invoice-field {
+    margin-bottom: 0;
+}
+
+/* Payment methods logos */
+.payment-detail-modal-body .invoice-payment-methods-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+.payment-detail-modal-body .payment-methods-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.payment-detail-modal-body .payment-methods-logos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.payment-detail-modal-body .payment-methods-logos-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.payment-detail-modal-body .payment-method-logo {
+    width: 80px;
+    height: 40px;
+    padding: 0;
+    object-fit: contain;
+    border: 1px solid #d7e3f0;
+    border-radius: 4px;
+    background-color: var(--white);
+}
+
+.payment-detail-modal-body .payment-reference-field {
+    margin-top: 6px;
+}
+
+/* Proof of payment right column */
+.payment-detail-modal-body .payment-proof-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 200px;
+}
+
+.payment-detail-modal-body .payment-proof-preview {
+    width: 180px;
+    height: 130px;
+    border: 2px dashed #0082CA;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.payment-detail-modal-body .payment-proof-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Status button wrapper - centered under Proof of Payment, aligned with Payment Reference No */
+.payment-detail-modal-body .payment-detail-status-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.payment-detail-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    margin-top: 33px;
+}
+
+.payment-detail-badge-confirming {
+    background-color: #FEE599;
+    color: #1d2b53;
+}
+
+.payment-detail-badge-received {
+    background-color: #0082CA;
+    color: #ffffff;
+}
+
+/* Customer Support Footer */
+.payment-detail-modal-body .invoice-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 22px 0 16px 0;
+    flex-shrink: 0;
+}
+
+.payment-detail-modal-body .invoice-support {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.payment-detail-modal-body .invoice-support-heading {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: #0082CA;
+    margin: 0 0 14px 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.payment-detail-modal-body .invoice-contact-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: nowrap;
+}
+
+.payment-detail-modal-body .invoice-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #01334D;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.payment-detail-modal-body .invoice-contact-icon-img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.payment-detail-modal-body .invoice-contact-icon {
+    font-size: 6px;
+    color: #0082CA;
+}
+
+/* Responsive for payment detail modal */
+@media (max-width: 768px) {
+    .payment-detail-modal-card {
+        width: min(92vw, 680px);
+        max-height: 94vh;
+        border-radius: 10px;
+    }
+
+    .payment-detail-modal-body {
+        padding: 18px 20px;
+        gap: 16px;
+    }
+
+    .payment-detail-modal-body .proceed-payment-card {
+        padding: 16px 18px;
+    }
+
+    .payment-detail-modal-body .invoice-section-title {
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+    .payment-detail-modal-body .invoice-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .payment-detail-modal-body .invoice-payment-methods-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .payment-detail-modal-body .invoice-contact-row {
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .payment-detail-modal-body .invoice-contact-item {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .payment-detail-modal-body .invoice-contact-icon-img {
+        width: 16px;
+        height: 16px;
+    }
+
+    .payment-detail-modal-body .payment-proof-preview {
+        width: 150px;
+        height: 110px;
+    }
+
+    .payment-detail-modal-body .payment-method-logo {
+        width: 72px;
+        height: 36px;
+        padding: 0;
+        object-fit: contain;
+        display: block;
+    }
+
+    .payment-detail-badge {
+        min-width: 120px;
+        padding: 6px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .payment-detail-modal-card {
+        width: min(96vw, 640px);
+    }
+
+    .payment-detail-modal-body {
+        padding: 16px 18px;
+    }
+
+    .payment-detail-modal-body .proceed-payment-card {
+        padding: 14px 16px;
+    }
+
+    .payment-detail-modal-body .invoice-field-box {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+
+    .payment-detail-modal-body .invoice-section-title {
+        font-size: 13px;
+    }
+}
+
+
+

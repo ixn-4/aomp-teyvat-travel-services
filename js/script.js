@@ -1,59 +1,184 @@
 const PACKAGE_DATA = {
-    mondstadt: {
-        name: "Mondstadt",
+    // ---------- MONDSTADT ----------
+    "PKG-MOND-01": {
+        name: "Mondstadt — Breezes of Faith and Freedom",
         duration: "3 Days / 2 Nights",
         nights: 2,
-        pricePerPerson: 12500,
-        bannerImage: "../assets/images/mondstadt-trip-image.png",
+        pricePerPerson: 11500,
+        bannerImage: "../assets/images/Cider_Lake.png",
         itinerary: ["Cider Lake", "Windrise", "Cathedral of Mondstadt"]
     },
-    liyue: {
-        name: "Liyue",
-        duration: "4 Days / 3 Nights",
-        nights: 3,
-        pricePerPerson: 15000,
-        bannerImage: "../assets/images/liyue-trip-image.png",
-        itinerary: ["Liyue Harbor", "Jueyun Karst", "Guili Plains"]
+    "PKG-MOND-02": {
+        name: "Mondstadt — Windswept Lakeshore to Harbor Gateway",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 19500,
+        bannerImage: "../assets/images/Starfell_Lake.png",
+        itinerary: ["Starfell Lake", "Windrise", "Dornman Port"]
     },
-    inazuma: {
-        name: "Inazuma",
-        duration: "4 Days / 3 Nights",
-        nights: 3,
-        pricePerPerson: 18000,
-        bannerImage: "../assets/images/inazuma-trip-image.png",
-        itinerary: ["Inazuma City", "Grand Narukami Shrine", "Ritou"]
+    "PKG-MOND-03": {
+        name: "Mondstadt — Winds of the Past and Frost of the Summit",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 30000,
+        bannerImage: "../assets/images/Dragonspine.png",
+        itinerary: ["Dragonspine", "Decarabian Tower", "Windrest Peak"]
     },
-    sumeru: {
-        name: "Sumeru",
+
+    // ---------- LIYUE ----------
+    "PKG-LIYU-01": {
+        name: "Liyue — Reeds of Dihua and Subterranean Wonders",
+        duration: "3 Days / 2 Nights",
+        nights: 2,
+        pricePerPerson: 12800,
+        bannerImage: "../assets/images/Liyue_Harbor.png",
+        itinerary: ["Liyue Harbor", "Dihua Marsh", "The Chasm"]
+    },
+    "PKG-LIYU-02": {
+        name: "Liyue — Mist-Veiled Valleys and Celestial Abodes",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 22500,
+        bannerImage: "../assets/images/Mt._Aocang.png",
+        itinerary: ["Liyue Harbor", "Mt. Aocang", "Chenyu Vale"]
+    },
+    "PKG-LIYU-03": {
+        name: "Liyue — Seals of the Dragon and Sacred Waters",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 34900,
+        bannerImage: "../assets/images/Carp's_Rest.png",
+        itinerary: ["Liyue Harbor", "Dragon-Queller", "Carp's Rest"]
+    },
+
+    // ---------- INAZUMA ----------
+    "PKG-INAZ-01": {
+        name: "Inazuma — Shrine Whispers and Sunlit Shoals",
+        duration: "3 Days / 2 Nights",
+        nights: 2,
+        pricePerPerson: 12000,
+        bannerImage: "../assets/images/Narukami_Island.png",
+        itinerary: ["Narukami Island Grand Shrine", "Chinju Forest", "Nazuchi Beach"]
+    },
+    "PKG-INAZ-02": {
+        name: "Inazuma — Docks of Trade to the Sovereign's Keep",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 21500,
+        bannerImage: "../assets/images/Ritou_Trading_Port.png",
+        itinerary: ["Narukami Island Grand Shrine", "Ritou Trading Port", "Tenshukaku"]
+    },
+    "PKG-INAZ-03": {
+        name: "Inazuma — Stormlit Isle to Coral Abyssal Waters",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 37500,
+        bannerImage: "../assets/images/Seirai_Island.png",
+        itinerary: ["Seirai Island", "Sangonomiya Shrine", "Konda Village"]
+    },
+
+    // ---------- SUMERU ----------
+    "PKG-SUME-01": {
+        name: "Sumeru — Canopy City to Border Outpost",
+        duration: "3 Days / 2 Nights",
+        nights: 2,
+        pricePerPerson: 11800,
+        bannerImage: "../assets/images/Sumeru_City.png",
+        itinerary: ["Sumeru City", "Gandharva Ville", "Caravan Ribat"]
+    },
+    "PKG-SUME-02": {
+        name: "Sumeru — Scholarly Heights and Varuna's Downpour",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 26000,
+        bannerImage: "../assets/images/Apam_Woods.png",
+        itinerary: ["Sumeru City", "Sanctuary of Surasthana", "Apam Woods"]
+    },
+    "PKG-SUME-03": {
+        name: "Sumeru — Sacred Gardens to the Timeless Sands",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 39500,
+        bannerImage: "../assets/images/Pardis_Dhyai.png",
+        itinerary: ["Sumeru City", "Pardis Dhyai", "Eternal Oasis"]
+    },
+
+    // ---------- FONTAINE ----------
+    "PKG-FONT-01": {
+        name: "Fontaine — Sunken Castles and Weeping Willows",
+        duration: "3 Days / 2 Nights",
+        nights: 2,
+        pricePerPerson: 11800,
+        bannerImage: "../assets/images/Annapausis.png",
+        itinerary: ["Annapausis", "Caesareum Palace", "Erinnyes Forest"]
+    },
+    "PKG-FONT-02": {
+        name: "Fontaine — Subterranean Crystals and Operatic Heights",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 24000,
+        bannerImage: "../assets/images/Opera_Epiclese.png",
+        itinerary: ["Geode Mine Shaft", "Opera Epiclese", "Real Annapausis"]
+    },
+    "PKG-FONT-03": {
+        name: "Fontaine — Primordial Vistas and Abyssal Remains",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 31000,
+        bannerImage: "../assets/images/Merusea_Village.png",
+        itinerary: ["Genesis of a Certain Micro-Universe", "Merusea Village", "Elynas Skull"]
+    },
+
+    // ---------- NATLAN ----------
+    "PKG-NATL-01": {
+        name: "Natlan — Roaring Arenas and Canyon Echoes",
+        duration: "3 Days / 2 Nights",
+        nights: 2,
+        pricePerPerson: 12000,
+        bannerImage: "../assets/images/Tepeacac_Stadium.png",
+        itinerary: ["Tepeacac Stadium", "Children of the Echoes Canyon", "People of the Springs Basin"]
+    },
+    "PKG-NATL-02": {
+        name: "Natlan — Turquoise Waters and Jagged Ridge Horizons",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 22000,
+        bannerImage: "../assets/images/Ameyalco_Waters.png",
+        itinerary: ["Ameyalco Waters", "Coatepec Mountain", "Tezcatepetonco Range"]
+    },
+    "PKG-NATL-03": {
+        name: "Natlan — Megalithic Secrets and the Ancient Sacred Spire",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 35500,
+        bannerImage: "../assets/images/Land_of_Myriad_Megaliths.png",
+        itinerary: ["Land of Myriad Megaliths", "Pyro Archon Temple", "Ancient Sacred Mountain"]
+    },
+
+    // ---------- SNEZHNAYA ----------
+    "PKG-SNEZ-01": {
+        name: "Snezhnaya — Imperial Outskirts and Frozen Bastions",
         duration: "3 Days / 2 Nights",
         nights: 2,
         pricePerPerson: 12500,
-        bannerImage: "../assets/images/sumeru-trip-image.png",
-        itinerary: ["Sumeru City", "Gandharva Ville", "Devantaka Mountain"]
+        bannerImage: "../assets/images/Zapolyarny_Palace_Outskirts.png",
+        itinerary: ["Zapolyarny Palace Outskirts", "Frost-bound Valleys", "Glacial Outposts"]
     },
-    fontaine: {
-        name: "Fontaine",
-        duration: "3 Days / 2 Nights",
-        nights: 2,
-        pricePerPerson: 12500,
-        bannerImage: "../assets/images/fontaine-trip-image.png",
-        itinerary: ["Court of Fontaine", "Poisson", "Beryl Region"]
+    "PKG-SNEZ-02": {
+        name: "Snezhnaya — Tundra Wilderness and Sovereign Stages",
+        duration: "5 Days / 4 Nights",
+        nights: 4,
+        pricePerPerson: 22000,
+        bannerImage: "../assets/images/Volkodlak_Tundra.png",
+        itinerary: ["Volkodlak Tundra", "Pale Crown Palace", "Korolevskiy Theater"]
     },
-    natlan: {
-        name: "Natlan",
-        duration: "3 Days / 2 Nights",
-        nights: 2,
-        pricePerPerson: 12500,
-        bannerImage: "../assets/images/natlan-trip-image.png",
-        itinerary: ["Stadium of the Sacred Flame", "Scions of the Canopy", "People of the Springs"]
-    },
-    snezhnaya: {
-        name: "Snezhnaya",
-        duration: "3 Days / 2 Nights",
-        nights: 2,
-        pricePerPerson: 12500,
-        bannerImage: "../assets/images/snezhnaya-trip-image.png",
-        itinerary: ["Zapolyarny Palace", "Morepesok", "Snezhnaya Winter Promenade"]
+    "PKG-SNEZ-03": {
+        name: "Snezhnaya — Thermal Canyons and Celestial Heights",
+        duration: "7 Days / 6 Nights",
+        nights: 6,
+        pricePerPerson: 34000,
+        bannerImage: "../assets/images/Flamefeather_Valley.png",
+        itinerary: ["Flamefeather Valley", "Tidesong Cavern", "Cloudborne Altar"]
     }
 };
 
@@ -263,15 +388,36 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const params = new URLSearchParams(window.location.search);
-        const initialPkg = (params.get("package") || "").toLowerCase();
-        if (PACKAGE_DATA[initialPkg]) {
+        const rawPkg = params.get("package") || "";
+        const lowerPkg = rawPkg.toLowerCase();
+
+        const NATION_DEFAULT = {
+            mondstadt: "PKG-MOND-01",
+            liyue: "PKG-LIYU-01",
+            inazuma: "PKG-INAZ-01",
+            sumeru: "PKG-SUME-01",
+            fontaine: "PKG-FONT-01",
+            natlan: "PKG-NATL-01",
+            snezhnaya: "PKG-SNEZ-01"
+        };
+
+        let initialPkg = "";
+        if (PACKAGE_DATA[rawPkg]) {
+            initialPkg = rawPkg;
+        } else if (PACKAGE_DATA[lowerPkg]) {
+            initialPkg = lowerPkg;
+        } else if (NATION_DEFAULT[lowerPkg]) {
+            initialPkg = NATION_DEFAULT[lowerPkg];
+        }
+
+        if (initialPkg) {
             selectedKey = initialPkg;
             pkgSelect.value = initialPkg;
         }
         syncPackageUI();
 
         pkgForm.addEventListener("submit", (e) => {
-            e.preventDefault();
+            e.preventDefault(); 
 
             const fullName = document.getElementById("pkgFullName").value.trim();
             const email = document.getElementById("pkgEmail").value.trim();
